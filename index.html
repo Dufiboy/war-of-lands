@@ -397,6 +397,15 @@ html[data-theme=light] #taunt{background:#fffaf0ee;color:#2a1f0e}
 .legflash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 55%,#f5c75a77,transparent 62%);opacity:0;animation:legfade .8s ease-out forwards;z-index:15}
 @keyframes legfade{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 .confetti{position:fixed;left:0;top:0;width:8px;height:12px;border-radius:2px;pointer-events:none;z-index:30}
+
+/* Sound settings */
+.slist{display:flex;flex-direction:column;gap:6px}
+.srow{display:flex;align-items:center;gap:8px}
+.slabel{flex:1;font-size:14px}
+.sbtn{border:0;border-radius:999px;padding:6px 12px;background:#ece3c9;color:#2a1f0e;font-weight:700;font-size:13px;cursor:pointer}
+.sbtn.sq{padding:6px 10px}
+.sall{display:flex;flex-wrap:wrap;gap:8px}
+html:not([data-theme=light]) .sbtn{background:#3a3024;color:#f4ead2}
 </style>
 </head>
 <body>
@@ -770,14 +779,77 @@ let settings = {banner: true, theme: 'system', sound: true, vib: true};
 function buzz(ms){ if(settings.vib && navigator.vibrate){ try{ navigator.vibrate(ms); }catch(e){} } }
 /* Small synthesised sounds (no files). Audio starts after the first tap, as browsers require. */
 let AC = null;
+/* Sound styles: each action has four styles (0 Soft, 1 Wood, 2 Metal, 3 Arcade). A style is a list of tones (T) and noise bursts (N). */
+const T = (type, f0, f1, dur, peak, start = 0) => ({k: 't', type, f0, f1, dur, peak, start});
+const N = (type, f0, f1, q, dur, peak, start = 0) => ({k: 'n', type, f0, f1, q, dur, peak, start});
+const NOTES = (type, freqs, dur, peak, gap) => freqs.map((f, i) => T(type, f, f, dur, peak, i * gap));
+const SOUNDS = {
+  card:   [[N('bandpass', 2600, 1100, .9, .22, .35)],
+           [T('sine', 300, 180, .05, .4), N('bandpass', 1800, 900, 2, .08, .25)],
+           [N('highpass', 4000, 4000, 1, .06, .3), T('triangle', 1400, 1400, .12, .15, .02)],
+           [T('triangle', 700, 1400, .14, .2), T('square', 1400, 2100, .1, .08, .05)]],
+  land:   [[T('sine', 140, 60, .2, .6), N('lowpass', 600, 300, 1, .05, .12)],
+           [T('sine', 220, 110, .12, .5), N('lowpass', 900, 900, 1, .04, .2)],
+           [T('triangle', 260, 180, .25, .3), N('bandpass', 1200, 1200, 1, .05, .15)],
+           [T('sine', 330, 165, .18, .3), T('sine', 660, 660, .08, .15, .03)]],
+  whoosh: [[N('bandpass', 400, 1600, 1.2, .28, .3)],
+           [N('bandpass', 300, 900, 3, .22, .3)],
+           [N('highpass', 1200, 5000, 1, .25, .2), T('triangle', 900, 600, .15, .1)],
+           [T('triangle', 200, 1200, .25, .25), T('sine', 1200, 400, .2, .1, .05)]],
+  block:  [[T('triangle', 1800, 1500, .15, .2), N('highpass', 3000, 3000, 1, .04, .2)],
+           [T('sine', 900, 900, .05, .4), N('bandpass', 2500, 2500, 4, .03, .2)],
+           [T('triangle', 2400, 1800, .3, .25), T('triangle', 3200, 3200, .2, .1, .03)],
+           [T('square', 800, 1600, .08, .12), T('square', 1600, 1600, .08, .1, .08)]],
+  hit:    [[T('sine', 180, 70, .18, .5), N('highpass', 1500, 1500, 1, .07, .25)],
+           [T('sine', 140, 60, .15, .6), N('bandpass', 700, 700, 1, .08, .3)],
+           [N('bandpass', 2000, 2000, 5, .12, .35), T('triangle', 300, 120, .18, .3)],
+           [T('square', 300, 120, .14, .12), N('highpass', 2500, 2500, 1, .05, .15)]],
+  heal:   [NOTES('sine', [660, 880, 1100], .25, .18, .06),
+           NOTES('triangle', [523, 659, 784], .3, .2, .08),
+           NOTES('sine', [1046, 1568], .4, .12, .07),
+           NOTES('square', [660, 990, 1320], .12, .08, .05)],
+  death:  [[N('lowpass', 900, 150, .7, .5, .3), T('sine', 300, 80, .5, .25)],
+           [T('sine', 200, 60, .45, .5), N('lowpass', 400, 400, 1, .3, .15)],
+           [N('bandpass', 1200, 200, 2, .6, .25), T('triangle', 500, 120, .6, .15)],
+           [T('square', 600, 80, .5, .12), T('sine', 400, 60, .5, .1, .05)]],
+  spell:  [[T('triangle', 600, 1200, .25, .2), N('bandpass', 2000, 4000, 2, .25, .12)],
+           [T('sine', 500, 1000, .2, .25), T('sine', 750, 750, .15, .12, .05)],
+           [N('bandpass', 3000, 6000, 6, .3, .2), T('triangle', 1200, 2400, .25, .1)],
+           [T('square', 300, 1200, .25, .1), T('square', 600, 2400, .2, .08, .08)]],
+  turn:   [[T('sine', 523, 523, .6, .2), T('sine', 1046, 1046, .4, .06)],
+           [T('sine', 392, 392, .35, .3), T('sine', 784, 784, .2, .1, .02)],
+           [T('triangle', 880, 880, .8, .15), T('triangle', 1760, 1760, .5, .05)],
+           [T('square', 523, 523, .2, .1), T('square', 659, 659, .2, .1, .15), T('square', 784, 784, .25, .1, .3)]],
+  win:    [NOTES('triangle', [523, 659, 784, 1046], .5, .22, .12),
+           NOTES('sine', [523, 659, 784, 1046], .4, .25, .12),
+           NOTES('sawtooth', [523, 659, 784, 1046], .5, .12, .12),
+           NOTES('square', [660, 880, 1320, 1760], .12, .1, .08)],
+  tick:   [[T('sine', 900, 600, .05, .2)],
+           [N('bandpass', 1500, 1500, 6, .03, .4), T('sine', 500, 500, .03, .2)],
+           [T('triangle', 2000, 1500, .04, .2), N('highpass', 3000, 3000, 1, .02, .15)],
+           [T('square', 880, 880, .03, .1)]],
+  chime:  [[T('sine', 880, 880, .6, .2), T('sine', 1320, 1320, .5, .08)],
+           [T('sine', 660, 660, .3, .2), T('sine', 990, 990, .25, .1, .05)],
+           [T('triangle', 1320, 1320, .8, .15), T('triangle', 1980, 1980, .5, .05)],
+           NOTES('square', [880, 1320, 1760], .1, .08, .08)],
+};
+const SOUND_KEYS = Object.keys(SOUNDS);
+const STYLE_NAMES = ['Soft', 'Wood', 'Metal', 'Arcade'];
+const SOUND_LABEL = {card: 'Card played', land: 'Land played', tick: 'Card arrives or ability', chime: 'Notice',
+  whoosh: 'Attack', block: 'Block', hit: 'Damage', heal: 'Healing', death: 'Creature dies', spell: 'Spell', turn: 'Turn change', win: 'Victory'};
+const SOUND_DEFAULT = Object.fromEntries(SOUND_KEYS.map(k => [k, 0]));
+let soundChoice = (() => { try{ return {...SOUND_DEFAULT, ...JSON.parse(localStorage.getItem('wol-sounds') || '{}')}; }catch(e){ return {...SOUND_DEFAULT}; } })();
+function saveSounds(){ try{ localStorage.setItem('wol-sounds', JSON.stringify(soundChoice)); }catch(e){} }
+
 function sfx(kind){
   if(!settings.sound) return;
+  const styles = SOUNDS[kind];
+  if(!styles) return;
   try{
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     if(AC.state === 'suspended') AC.resume();
     const t = AC.currentTime, out = AC.destination;
-    /* A tone with a quick attack and a smooth fade, optionally gliding from f0 to f1 */
-    const tone = (type, f0, f1, dur, start = 0, peak = 0.25) => {
+    const tone = (type, f0, f1, dur, start, peak) => {
       const o = AC.createOscillator(), g = AC.createGain();
       o.type = type;
       o.frequency.setValueAtTime(f0, t + start);
@@ -788,8 +860,7 @@ function sfx(kind){
       o.connect(g); g.connect(out);
       o.start(t + start); o.stop(t + start + dur + 0.05);
     };
-    /* Filtered noise: the basis of the card "shhh", swooshes, clinks and cracks */
-    const noise = (dur, start, peak, type, f0, f1 = f0, q = 1) => {
+    const noise = (type, f0, f1, q, dur, start, peak) => {
       const len = Math.ceil(AC.sampleRate * dur), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
       for(let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       const src = AC.createBufferSource(); src.buffer = buf;
@@ -804,21 +875,10 @@ function sfx(kind){
       src.connect(f); f.connect(g); g.connect(out);
       src.start(t + start); src.stop(t + start + dur + 0.05);
     };
-    switch(kind){
-      case 'card':    noise(0.22, 0, 0.35, 'bandpass', 2600, 1100, 0.9); break;   // a card sliding onto the table: "shhh"
-      case 'land':    tone('sine', 140, 60, 0.2, 0, 0.6); noise(0.05, 0, 0.12, 'lowpass', 600, 300); break; // a soft earthy thud
-      case 'tick':    tone('sine', 900, 600, 0.05, 0, 0.2); break;               // small tap
-      case 'chime':   tone('sine', 880, 880, 0.6, 0, 0.2); tone('sine', 1320, 1320, 0.5, 0, 0.08); break;
-      case 'whoosh':  noise(0.28, 0, 0.3, 'bandpass', 400, 1600, 1.2); break;   // attack swoosh
-      case 'block':   tone('triangle', 1800, 1500, 0.15, 0, 0.2); noise(0.04, 0, 0.2, 'highpass', 3000); break; // metal clink
-      case 'hit':     tone('sine', 180, 70, 0.18, 0, 0.5); noise(0.07, 0, 0.25, 'highpass', 1500); break;     // damage thud and crack
-      case 'heal':    [660, 880, 1100].forEach((f, i) => tone('sine', f, f, 0.25, i * 0.06, 0.18)); break;   // rising sparkle
-      case 'death':   noise(0.5, 0, 0.3, 'lowpass', 900, 150, 0.7); tone('sine', 300, 80, 0.5, 0, 0.25); break;
-      case 'spell':   tone('triangle', 600, 1200, 0.25, 0, 0.2); noise(0.25, 0, 0.12, 'bandpass', 2000, 4000, 2); break;
-      case 'turn':    tone('sine', 523, 523, 0.6, 0, 0.2); tone('sine', 1046, 1046, 0.4, 0, 0.06); break; // bell
-      case 'win':     [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, 0.5, i * 0.12, 0.22)); break; // fanfare
-      default: return;
-    }
+    const style = styles[soundChoice[kind] || 0] || styles[0];
+    style.forEach(op => op.k === 't'
+      ? tone(op.type, op.f0, op.f1, op.dur, op.start, op.peak)
+      : noise(op.type, op.f0, op.f1, op.q, op.dur, op.start, op.peak));
   }catch(e){}
 }
 function unlockAudio(){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if(AC.state === 'suspended') AC.resume(); }catch(e){} }
@@ -1927,6 +1987,7 @@ function overlayHtml(){
         `<button class="menu-btn gold" data-act="menuai">Play vs Computer<small>Choose your deck</small></button>` +
         `<button class="menu-btn" data-act="menuhot">Two players<small>Hotseat, one device</small></button>` +
         `<button class="menu-btn" data-act="menuguide">How to play<small>Rules and icons</small></button>` +
+        `<button class="menu-btn" data-act="menusounds">Sounds<small>Choose each sound effect</small></button>` +
         `<button class="menu-btn" data-act="menuinstall">Install the app<small>Add it to your phone or computer</small></button>` +
         `<div class="iconrow">` +
         `<button class="setbtn${settings.banner ? '' : ' off'}" data-act="togglebanner" aria-label="Banner ${settings.banner ? 'on' : 'off'}" title="Banner">${ico(settings.banner ? 'bannerOn' : 'bannerOff', 26)}</button>` +
@@ -1935,6 +1996,17 @@ function overlayHtml(){
         `<button class="setbtn" data-act="cycletheme" aria-label="Theme: ${THEME_LABEL[settings.theme]}" title="Theme: ${THEME_LABEL[settings.theme]}">${ico({system: 'themeSystem', light: 'sun', dark: 'moon'}[settings.theme], 26)}</button>` +
         `</div>` +
         `</div>`;
+    }
+    if(menu.mode === 'sounds'){
+      const rows = SOUND_KEYS.map(k => `<div class="srow"><span class="slabel">${SOUND_LABEL[k]}</span>` +
+        `<button class="sbtn" data-act="soundcycle" data-k="${k}" title="Change style">${STYLE_NAMES[soundChoice[k] || 0]} ▸</button>` +
+        `<button class="sbtn sq" data-act="soundplay" data-k="${k}" aria-label="Play ${SOUND_LABEL[k]}">▶</button></div>`).join('');
+      const all = STYLE_NAMES.map((n, i) => `<button class="sbtn" data-act="soundall" data-v="${i}">${n}</button>`).join('');
+      return `<div class="box guide"><h2 class="gtitle">Sounds</h2><div class="gbody">` +
+        `<p class="gintro">Tap a style to change it, or ▶ to hear it. Your choices are saved on this device.</p>` +
+        `<div class="gh">Each sound</div><div class="slist">${rows}</div>` +
+        `<div class="gh">Use one style for everything</div><div class="sall">${all}</div>` +
+        `</div><button class="menu-btn gfoot" data-act="menuback">Back</button></div>`;
     }
     if(menu.mode === 'install'){
       const ua = navigator.userAgent;
@@ -2195,6 +2267,10 @@ function handleMenu(act, el){
   else if(act === 'menuback') menu = {mode: null, picks: []};
   else if(act === 'menuguide') menu = {mode: 'guide', picks: []};
   else if(act === 'menuinstall') menu = {mode: 'install', picks: []};
+  else if(act === 'menusounds') menu = {mode: 'sounds', picks: []};
+  else if(act === 'soundcycle'){ const k = el.dataset.k; soundChoice[k] = ((soundChoice[k] || 0) + 1) % STYLE_NAMES.length; saveSounds(); sfx(k); }
+  else if(act === 'soundplay'){ sfx(el.dataset.k); }
+  else if(act === 'soundall'){ const v = +el.dataset.v; SOUND_KEYS.forEach(k => soundChoice[k] = v); saveSounds(); sfx('card'); }
   else if(act === 'installnow'){ if(deferredInstall){ const d = deferredInstall; deferredInstall = null; d.prompt(); } }
   else if(act === 'togglebanner') settings.banner = !settings.banner;
   else if(act === 'cycletheme'){ settings.theme = THEME_NEXT[settings.theme]; applyTheme(); }
@@ -2247,7 +2323,7 @@ document.addEventListener('click', e => {
 
   if(act === 'log'){ $('#logdrawer').classList.toggle('open'); return; }
   if(act === 'closedetail'){ detailCard = null; render(); return; }
-  if(['menuai', 'menuhot', 'menuback', 'pickdeck', 'menuguide', 'menuinstall', 'installnow', 'togglebanner', 'cycletheme', 'togglesound', 'togglevib', 'resume'].includes(act)){ handleMenu(act, el); render(); return; }
+  if(['menuai', 'menuhot', 'menuback', 'pickdeck', 'menuguide', 'menusounds', 'soundcycle', 'soundplay', 'soundall', 'menuinstall', 'installnow', 'togglebanner', 'cycletheme', 'togglesound', 'togglevib', 'resume'].includes(act)){ handleMenu(act, el); render(); return; }
   if(act === 'new'){ G = null; menu = {mode: null, picks: []}; viewGrave = null; render(); return; }
   if(act === 'rematch' && G && G.over){ const v = G.vsAI, f = G.factions; viewGrave = null; startGame(v, 0, f); render(); return; }
   if(act === 'viewgrave'){ viewGrave = +el.dataset.p; render(); return; }
