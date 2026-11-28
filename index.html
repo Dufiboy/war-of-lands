@@ -379,6 +379,9 @@ html[data-theme=light] .lowtag{color:#b3261e}
 body.nogame .iconbtn[data-act="new"], body.nogame .iconbtn[data-act="log"]{display:none}
 /* Installed app on iPhone: paint the safe areas dark green so no beige strip shows at the edges */
 @media (display-mode: standalone){html,html body,html[data-theme=light] body{background:#1f3d2c}}
+/* Full-screen menus: the page behind them matches, so no green strip shows below the card on an iPhone */
+html:has(#overlay:not(.hidden)), html:has(#overlay:not(.hidden)) body{background:#0e0c09}
+html[data-theme=light]:has(#overlay:not(.hidden)), html[data-theme=light]:has(#overlay:not(.hidden)) body{background:#efe6cf}
 
 /* Impact: a short screen shake on big hits and deaths */
 @keyframes shakeAll{0%,100%{transform:none}25%{transform:translate(calc(var(--shake,4px)*-1),0)}50%{transform:translate(var(--shake,4px),calc(var(--shake,4px)*.5))}75%{transform:translate(calc(var(--shake,4px)*-.5),calc(var(--shake,4px)*-.5))}}
@@ -406,6 +409,24 @@ html[data-theme=light] #taunt{background:#fffaf0ee;color:#2a1f0e}
 .sbtn.sq{padding:6px 10px}
 .sall{display:flex;flex-wrap:wrap;gap:8px}
 html:not([data-theme=light]) .sbtn{background:#3a3024;color:#f4ead2}
+
+/* Start menu: secondary options in a two-column grid so the menu fits on a phone */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.mgrid .menu-btn{padding:12px 8px;font-size:15px}
+.mgrid .menu-btn small{font-size:11px}
+@media (max-width:480px){
+  .menu-shield{width:84px;height:101px;margin-bottom:2px}
+  .menu-btn{margin:8px 0;padding:12px}
+  .mgrid .menu-btn{padding:10px 6px}
+}
+
+/* Angel and Mill cards */
+.card.angel{background:linear-gradient(#fffbe8,#f7e7b4);border-color:#d9a441}
+.card.angel .art{background:radial-gradient(#fff3c9,#c9953a)}
+.inspect .ibig.angel,.dbig.angel{background:radial-gradient(#fff3c9,#c9953a)}
+.card.mill{background:linear-gradient(#eee8d8,#d6cbb0);border-color:#7a5a2c}
+.card.mill .art{background:radial-gradient(#e7dfcc,#7a5a2c)}
+.inspect .ibig.mill,.dbig.mill{background:radial-gradient(#e7dfcc,#7a5a2c)}
 </style>
 </head>
 <body>
@@ -474,12 +495,12 @@ const POOL = {
     {name:"Drain Touch",   art:"🩸", cost:3, type:"spell", effect:{dmgPlayer:2, heal:2}, text:"Deal 2 damage to the opponent and gain 2 life."}
   ],
   knight: [
-    {name:"Squire",           art:"🛡️", cost:1, type:"creature", p:2, t:2, vigilance:true, text:"Vigilance: attacks without tapping, so it can still block."},
+    {name:"Squire",           art:"🛡️", cost:1, type:"creature", p:2, t:3, vigilance:true, text:"Vigilance: attacks without tapping, so it can still block."},
     {name:"Chapel Priest",    art:"⛪", cost:2, type:"creature", p:2, t:3, onEnter:{heal:2}, text:"When it arrives: gain 2 life."},
     {name:"Lancer",           art:"🏇", cost:3, type:"creature", p:3, t:3, firstStrike:true, text:"First strike: deals damage before blockers strike back."},
     {name:"Royal Herald",     art:"📯", cost:3, type:"creature", p:2, t:3, onEnter:{draw:1}, text:"When it arrives: draw a card."},
     {name:"Paladin",          art:"⚔️", cost:4, type:"creature", p:3, t:5, lifelink:true, text:"Lifelink: gains life equal to the damage it deals."},
-    {name:"Sky Cavalry",      art:"🐎", cost:4, type:"creature", p:3, t:3, flying:true, text:"Flying: only flying or reach creatures can block it."},
+    {name:"Sky Cavalry",      art:"🐎", cost:4, type:"creature", p:4, t:3, flying:true, text:"Flying: only flying or reach creatures can block it."},
     {name:"Charging Warhorse", art:"🐴", cost:5, type:"creature", p:5, t:4, haste:true, trample:true, text:"Haste. Trample: damage beyond the blocker goes to the player."},
     {name:"Smite",            art:"✨", cost:2, type:"spell", instant:true, effect:{dmgCreature:3}, text:"Instant. Deal 3 damage to a creature."},
     {name:"Aldric, Lord Marshal", art:"🛡️", cost:5, type:"creature", p:4, t:4, firstStrike:true, legendary:true, lord:{p:1,t:0}, text:"Legendary. First strike. Your other creatures get +1/+0."},
@@ -505,6 +526,28 @@ const POOL = {
     {name:"Pearl Matriarch", art:"🔱", cost:5, type:"creature", p:5, t:6, flying:true, lifelink:true, text:"Flying. Lifelink: gains life equal to the damage it deals."},
     {name:"Undertow",       art:"🌀", cost:2, type:"spell", instant:true, effect:{dmgCreature:3}, text:"Instant. Deal 3 damage to a creature."},
     {name:"Tidal Surge",    art:"🌊", cost:3, type:"spell", effect:{dmgPlayer:4}, text:"Deal 4 damage to the opponent."}
+  ],
+  angel: [
+    {name:"Dawn Herald", art:"🌅", cost:1, type:"creature", p:1, t:2, flying:true, text:"Flying."},
+    {name:"Guardian Seraph", art:"👼", cost:2, type:"creature", p:2, t:2, flying:true, onEnter:{heal:2}, text:"Flying. When it arrives: gain 2 life."},
+    {name:"Shieldbearer Angel", art:"🛡️", cost:3, type:"creature", p:2, t:4, vigilance:true, text:"Vigilance: attacks without tapping."},
+    {name:"Lightbringer", art:"🔆", cost:3, type:"creature", p:3, t:2, flash:true, flying:true, text:"Flash. Flying."},
+    {name:"Psalm Singer", art:"🎵", cost:3, type:"creature", p:2, t:3, ability:{cost:1, heal:1}, text:"{1}, tap: gain 1 life."},
+    {name:"Radiant Lancer", art:"🏇", cost:4, type:"creature", p:4, t:3, firstStrike:true, text:"First strike: deals damage before blockers strike back."},
+    {name:"Seraph of Dawn", art:"✨", cost:4, type:"creature", p:3, t:4, flying:true, lifelink:true, text:"Flying. Lifelink: gains life equal to the damage it deals."},
+    {name:"Holy Light", art:"☀️", cost:2, type:"spell", instant:true, effect:{dmgCreature:3}, text:"Instant. Deal 3 damage to a creature."},
+    {name:"Archangel Veyra", art:"👑", cost:5, type:"creature", p:4, t:5, flying:true, legendary:true, lord:{p:1,t:0}, text:"Legendary. Flying. Your other creatures get +1/+0."}
+  ],
+  mill: [
+    {name:"Page Runner", art:"📜", cost:1, type:"creature", p:1, t:2, onEnter:{mill:1}, text:"When it arrives: mill 1."},
+    {name:"Tomb Scribe", art:"🖋️", cost:2, type:"creature", p:3, t:2, onEnter:{mill:2}, text:"When it arrives: mill 2."},
+    {name:"Dust Hound", art:"🐕", cost:2, type:"creature", p:4, t:2, haste:true, text:"Haste."},
+    {name:"Archive Warden", art:"📚", cost:3, type:"creature", p:3, t:5, defender:true, text:"Defender."},
+    {name:"Quarry Mage", art:"🧙", cost:3, type:"creature", p:3, t:3, onEnter:{mill:3, draw:1}, text:"When it arrives: mill 3, then draw a card."},
+    {name:"Hollow Reaper", art:"💀", cost:4, type:"creature", p:5, t:4, menace:true, text:"Menace: needs two blockers."},
+    {name:"Sealed Titan", art:"🗿", cost:4, type:"creature", p:5, t:6, trample:true, text:"Trample."},
+    {name:"Page Turn", art:"📖", cost:1, type:"spell", instant:true, effect:{mill:2, draw:1}, text:"Instant. Mill 2, then draw a card."},
+    {name:"Lord Quillon", art:"🕯️", cost:5, type:"creature", p:3, t:6, legendary:true, lord:{p:0,t:1}, text:"Legendary. Your other creatures get +0/+1."}
   ]
 };
 
@@ -519,6 +562,7 @@ const NEUTRAL = [
 
 /* Line icons (inline SVG so they always render) */
 const ICON = {
+  mill:'<rect x="5" y="4" width="14" height="4" rx="1"/><rect x="5" y="10" width="14" height="4" rx="1"/><rect x="5" y="16" width="14" height="4" rx="1"/>',
   attack:'<path d="M4 4l9 9M20 4l-9 9M9 13l-5 5M15 13l5 5"/>',
   shield:'<path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/>',
   undo:'<path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/>',
@@ -560,6 +604,7 @@ const ICON = {
   drop:'<path d="M12 3c3 4 6 7 6 11a6 6 0 01-12 0c0-4 3-7 6-11z"/>'
 };
 const ABIL_LABEL = {
+  mill:'Mill: moves cards from the opponent\'s library to their graveyard',
   haste:'Haste: attacks the turn it arrives', shield:'Defender: cannot attack', star:'When it arrives',
   card:'Draws cards', target:'Deals damage to the opponent', heart:'Gains life',
   sun:'Gives 1 extra Essence each turn', bolt:'Deals damage to a creature',
@@ -598,6 +643,7 @@ function abilityIcons(c){
     if(c.onEnter.dmgPlayer) out.push('target');
     if(c.onEnter.heal) out.push('heart');
     if(c.onEnter.pump) out.push('flag');
+    if(c.onEnter.mill) out.push('mill');
   }
   if(c.ramp) out.push('sun');
   if(c.lord) out.push('flag');
@@ -610,6 +656,7 @@ function abilityIcons(c){
     if(c.effect.dmgPlayer) out.push('target');
     if(c.effect.draw) out.push('card');
     if(c.effect.heal) out.push('heart');
+    if(c.effect.mill) out.push('mill');
   }
   return out;
 }
@@ -747,7 +794,7 @@ function artBody(name){
 }
 const PAL = { // Mountain (goblins, dragons), Forest, Swamp, Plains, Island (merfolk)
   goblin:['#e8c0a8','#8a3b24'], dragon:['#f0c4b4','#7a2a1d'], elf:['#b9e6bf','#2f6b3a'],
-  zombie:['#cfd6bf','#4a5a33'], knight:['#f7efc9','#b59a3a'], merfolk:['#bfe6f0','#2a7d86']
+  zombie:['#cfd6bf','#4a5a33'], knight:['#f7efc9','#b59a3a'], merfolk:['#bfe6f0','#2a7d86'], angel:['#fff7dd','#d9a441'], mill:['#e4dccb','#4f6f80']
 };
 function artSVG(c){
   const land = c.type === 'land';
@@ -765,12 +812,14 @@ const EMB = {
   zombie:'M15 3a9 9 0 1 0 6 14A8 8 0 0 1 15 3z',
   knight:'M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z',
   dragon:'M2 16c5 0 8-3 10-9 2 6 5 9 10 9-4 1-7 0-10-2-3 2-6 3-10 2z',
-  merfolk:'M2 14c2.5-3 5-3 7 0s4.5 3 7 0 4.5-3 6 0v3c-1.5-2.5-3-2.5-6 0s-4.5 2.5-7 0-4.5-2.5-7 0z'
+  merfolk:'M2 14c2.5-3 5-3 7 0s4.5 3 7 0 4.5-3 6 0v3c-1.5-2.5-3-2.5-6 0s-4.5 2.5-7 0-4.5-2.5-7 0z',
+  angel:'M2 12Q8 2 14 8Q18 4 22 6Q16 14 12 14Q6 18 2 12Z',
+  mill:'M4 6h16v3H4zM4 11h16v3H4zM4 16h16v3H4z'
 };
 function emblem(f){ return `<svg class="emb" viewBox="0 0 24 24" aria-hidden="true"><path d="${EMB[f]}"/></svg>`; }
-const FAC_ICON = {goblin:emblem('goblin'), elf:emblem('elf'), zombie:emblem('zombie'), knight:emblem('knight'), dragon:emblem('dragon'), merfolk:emblem('merfolk')};
+const FAC_ICON = {goblin:emblem('goblin'), elf:emblem('elf'), zombie:emblem('zombie'), knight:emblem('knight'), dragon:emblem('dragon'), merfolk:emblem('merfolk'), angel:emblem('angel'), mill:emblem('mill')};
 const COIN = '<svg class="i" viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>';
-const FAC_NAME = {goblin:'Goblins', elf:'Elves', zombie:'Zombies', knight:'Knights', dragon:'Dragons', merfolk:'Merfolk'};
+const FAC_NAME = {goblin:'Goblins', elf:'Elves', zombie:'Zombies', knight:'Knights', dragon:'Dragons', merfolk:'Merfolk', angel:'Angels', mill:'Mill'};
 let menu = {mode: null, picks: []};
 let deferredInstall = null; // the browser's one-tap install prompt, when it offers one
 const isInstalled = () => !!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone);
@@ -930,7 +979,9 @@ const LAND = {
   zombie:{name:'Swamp', art:'🌑', type:'land', text:'Gives 1 Essence.'},
   knight:{name:'Plains', art:'🌾', type:'land', text:'Gives 1 Essence.'},
   dragon:{name:'Mountain', art:'⛰️', type:'land', text:'Gives 1 Essence.'},
-  merfolk:{name:'Island', art:'🏝️', type:'land', text:'Gives 1 Essence.'}
+  merfolk:{name:'Island', art:'🏝️', type:'land', text:'Gives 1 Essence.'},
+  angel:{name:'Plains', art:'🌾', type:'land', text:'Gives 1 Essence.'},
+  mill:{name:'Island', art:'🏝️', type:'land', text:'Gives 1 Essence.'}
 };
 const faceOf = p => FAC_ICON[p.faction];
 
@@ -965,7 +1016,7 @@ function mkPlayer(faction){
   POOL[faction].forEach(c => { for(let k = 0; k < (c.legendary ? 1 : 4); k++) deck.push(mk(c, faction)); });
   NEUTRAL.forEach(c => deck.push(mk(c, faction)));
   return {
-    name: {goblin:'Goblins', elf:'Elves', zombie:'Zombies', knight:'Knights', dragon:'Dragons', merfolk:'Merfolk'}[faction], faction, life: 20,
+    name: {goblin:'Goblins', elf:'Elves', zombie:'Zombies', knight:'Knights', dragon:'Dragons', merfolk:'Merfolk', angel:'Angels', mill:'Mill'}[faction], faction, life: 20,
     library: shuffle(deck), hand: [], field: [], grave: [], lands: [],
     landsPlayed: 0, spent: 0
   };
@@ -986,6 +1037,7 @@ function applyEffect(eff, p, o, src){
   if(eff.draw) for(let i = 0; i < eff.draw; i++) drawCard(p);
   if(eff.heal){ p.life += eff.heal; fx(p, '+' + eff.heal); }
   if(eff.dmgPlayer){ o.life -= eff.dmgPlayer; fx(o, '-' + eff.dmgPlayer); }
+  if(eff.mill){ const n = Math.min(eff.mill, o.library.length); for(let i = 0; i < n; i++) o.grave.push(o.library.pop()); if(n) log(`${o.name} milled ${n} card${n > 1 ? 's' : ''}.`); }
 }
 
 function checkWin(){
@@ -1442,6 +1494,8 @@ const TAUNTS = {
   zombie:  {legend:["Rise, my lord!", "The dead march with me."], big:["Hungry... for more.", "Your bones will join us."], low:["We cannot die so easily.", "Still standing... still hungry."], threat:["The swamp takes you all.", "Lie down. Stay down."]},
   knight:  {legend:["The lord marshal takes the field!", "Hold the line!"], big:["Charge!", "For the crown!"], low:["Brave, but beaten.", "Our banners are not lowered yet!"], threat:["Your gates are breached!", "Surrender or fall!"]},
   dragon:  {legend:["Bow before the wyrm!", "The sky belongs to me."], big:["Feel my fire!", "Ash is all that remains!"], low:["You have wounded me... enough!", "Dragons do not fall so quickly!"], threat:["My flames will take your lands!", "Your last breath is near!"]},
+  angel: {legend:["Heaven's light answers.", "The heavens descend!"], big:["Blessed are the strong.", "Light will not be denied."], low:["Heaven is not finished with me.", "I will rise again."], threat:["Your sins are judged.", "Kneel before the light."]},
+  mill: {legend:["The archive opens.", "Every page is mine."], big:["The library claims a chapter.", "Forgotten, like your cards."], low:["Still reading.", "The story is not over yet."], threat:["Your library is running out.", "Soon you will have nothing left to draw."]},
   merfolk: {legend:["The deep sends its queen!", "Rise from the tide!"], big:["The tide rises!", "Drowned and swept away!"], low:["The tide is not finished yet!", "Deep waters still hold!"], threat:["The sea will swallow you!", "The current drags you down!"]}
 };
 function taunt(kind){
@@ -1985,10 +2039,12 @@ function overlayHtml(){
       return `<div class="box">${warLogo('menu-shield', 'menu')}<h2>War of Lands</h2>` +
         (hasSave() ? `<button class="menu-btn gold" data-act="resume">Resume game<small>Pick up where you left off</small></button>` : '') +
         `<button class="menu-btn gold" data-act="menuai">Play vs Computer<small>Choose your deck</small></button>` +
+        `<div class="mgrid">` +
         `<button class="menu-btn" data-act="menuhot">Two players<small>Hotseat, one device</small></button>` +
         `<button class="menu-btn" data-act="menuguide">How to play<small>Rules and icons</small></button>` +
         `<button class="menu-btn" data-act="menusounds">Sounds<small>Choose each sound effect</small></button>` +
-        `<button class="menu-btn" data-act="menuinstall">Install the app<small>Add it to your phone or computer</small></button>` +
+        `<button class="menu-btn" data-act="menuinstall">Install the app<small>Phone or computer</small></button>` +
+        `</div>` +
         `<div class="iconrow">` +
         `<button class="setbtn${settings.banner ? '' : ' off'}" data-act="togglebanner" aria-label="Banner ${settings.banner ? 'on' : 'off'}" title="Banner">${ico(settings.banner ? 'bannerOn' : 'bannerOff', 26)}</button>` +
         `<button class="setbtn${settings.sound ? '' : ' off'}" data-act="togglesound" aria-label="Sound ${settings.sound ? 'on' : 'off'}" title="Sound">${ico(settings.sound ? 'soundOn' : 'soundOff', 26)}</button>` +
@@ -2061,6 +2117,8 @@ function overlayHtml(){
       `<button class="menu-btn gold" data-act="pickdeck" data-f="knight">${FAC_ICON.knight} Knights<small>Flyers and healing · Plains</small></button>` +
       `<button class="menu-btn gold" data-act="pickdeck" data-f="dragon">${FAC_ICON.dragon} Dragons<small>Big flyers · Mountain</small></button>` +
       `<button class="menu-btn gold" data-act="pickdeck" data-f="merfolk">${FAC_ICON.merfolk} Merfolk<small>Flyers and card draw · Island</small></button>` +
+      `<button class="menu-btn gold" data-act="pickdeck" data-f="angel">${FAC_ICON.angel} Angels<small>Flyers and lifegain · Plains</small></button>` +
+      `<button class="menu-btn gold" data-act="pickdeck" data-f="mill">${FAC_ICON.mill} Mill<small>Empty their library · Island</small></button>` +
       `<button class="menu-btn" data-act="menuback">Back</button></div>`;
   }
   if(G.mull){
@@ -2280,7 +2338,7 @@ function handleMenu(act, el){
   else if(act === 'pickdeck'){
     menu.picks.push(el.dataset.f);
     if(menu.mode === 'ai'){
-      const others = ['goblin', 'elf', 'zombie', 'knight', 'dragon', 'merfolk'].filter(f => f !== menu.picks[0]);
+      const others = ['goblin', 'elf', 'zombie', 'knight', 'dragon', 'merfolk', 'angel', 'mill'].filter(f => f !== menu.picks[0]);
       const comp = others[Math.floor(Math.random() * others.length)];
       menu = {mode: null, picks: []};
       startGame(true, 0, [el.dataset.f, comp]);
