@@ -124,7 +124,7 @@ svg.i{display:block;flex:0 0 auto}
 .inspect.empty{display:none}
 
 /* Log drawer */
-.logdrawer{position:absolute;right:20px;top:70px;bottom:20px;width:270px;background:#15110b;border-radius:16px;padding:12px;overflow:auto;display:none;z-index:4;font-size:12px;box-shadow:0 10px 30px #000b}
+.logdrawer{position:absolute;right:20px;top:70px;bottom:20px;width:270px;background:#15110b;border-radius:16px;padding:12px;overflow:auto;display:none;z-index:12;font-size:12px;box-shadow:0 10px 30px #000b}
 .logdrawer.open{display:block}
 .logdrawer div{padding:4px 0;border-bottom:1px solid #ffffff14}
 
@@ -379,6 +379,16 @@ html[data-theme=light] .lowtag{color:#b3261e}
 body.nogame .iconbtn[data-act="new"], body.nogame .iconbtn[data-act="log"]{display:none}
 /* Installed app on iPhone: paint the safe areas dark green so no beige strip shows at the edges */
 @media (display-mode: standalone){html,html body,html[data-theme=light] body{background:#1f3d2c}}
+
+/* Impact: a short screen shake on big hits and deaths */
+@keyframes shakeAll{0%,100%{transform:none}25%{transform:translate(calc(var(--shake,4px)*-1),0)}50%{transform:translate(var(--shake,4px),calc(var(--shake,4px)*.5))}75%{transform:translate(calc(var(--shake,4px)*-.5),calc(var(--shake,4px)*-.5))}}
+body.shake{animation:shakeAll .38s ease-out}
+@media (prefers-reduced-motion: reduce){body.shake{animation:none}}
+/* Computer taunt bubble, shown under the turn heading */
+#taunt{position:fixed;left:50%;top:100px;transform:translate(-50%,-8px);max-width:min(440px,88vw);padding:10px 16px;border-radius:14px;background:#15110bee;color:#f4ead2;font-weight:700;font-size:15px;text-align:center;box-shadow:0 8px 24px #000a;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:20}
+#taunt.show{opacity:1;transform:translate(-50%,0)}
+html[data-theme=light] #taunt{background:#fffaf0ee;color:#2a1f0e}
+@media (prefers-reduced-motion: reduce){#taunt{transition:none}}
 </style>
 </head>
 <body>
@@ -414,33 +424,33 @@ body.nogame .iconbtn[data-act="new"], body.nogame .iconbtn[data-act="log"]{displ
 <script>
 const POOL = {
   goblin: [
-    {name:"Scrap Runner",   art:"🏃", cost:1, type:"creature", p:2, t:1, haste:true, menace:true, text:"Haste. Menace: needs two blockers."},
+    {name:"Scrap Runner",   art:"🏃", cost:1, type:"creature", p:2, t:2, haste:true, menace:true, text:"Haste. Menace: needs two blockers."},
     {name:"Brakka, Warlord", art:"👹", cost:5, type:"creature", p:4, t:4, haste:true, menace:true, legendary:true, lord:{p:1,t:0}, text:"Legendary. Haste, menace. Your other creatures get +1/+0."},
-    {name:"Fuse Bomber",    art:"💣", cost:2, type:"creature", p:2, t:2, onEnter:{dmgPlayer:1}, text:"When it arrives: deal 1 damage to the opponent."},
-    {name:"Smelter Brute",  art:"🔥", cost:3, type:"creature", p:4, t:3, poison:true, text:"Deathtouch: any creature it damages in combat dies."},
+    {name:"Fuse Bomber",    art:"💣", cost:2, type:"creature", p:2, t:2, onEnter:{dmgPlayer:2}, text:"When it arrives: deal 2 damage to the opponent."},
+    {name:"Smelter Brute",  art:"🔥", cost:3, type:"creature", p:4, t:3, poison:true, ability:{cost:3, dmgCreature:1}, text:"Deathtouch: any creature it damages in combat dies. {3}, tap: 1 damage to a creature."},
     {name:"Warchief Krazg", art:"👹", cost:4, type:"creature", p:4, t:4, haste:true, doubleStrike:true, text:"Haste. Double strike: deals damage in the first-strike step and again after."},
-    {name:"Junk Golem",     art:"🤖", cost:5, type:"creature", p:5, t:5, trample:true, text:"Trample: damage beyond the blocker goes to the player."},
+    {name:"Junk Golem",     art:"🤖", cost:4, type:"creature", p:5, t:5, trample:true, text:"Trample: damage beyond the blocker goes to the player."},
     {name:"Spark Flick",    art:"⚡", cost:1, type:"spell", instant:true, effect:{dmgCreature:2}, text:"Instant. Deal 2 damage to a creature."},
     {name:"Greedy Haul",    art:"💰", cost:2, type:"spell", effect:{draw:2}, text:"Draw 2 cards."},
     {name:"Blast Crate",    art:"🧨", cost:3, type:"spell", effect:{dmgPlayer:3}, text:"Deal 3 damage to the opponent."}
   ],
   elf: [
-    {name:"Sprout Seeker",       art:"🌱", cost:1, type:"creature", p:2, t:2, firstStrike:true, text:"First strike: deals damage before blockers strike back."},
-    {name:"Moonglade Druid",     art:"🌙", cost:2, type:"creature", p:1, t:3, ramp:1, ability:{cost:2, counter:true}, text:"Gives 1 extra Essence every turn. {2}, tap: +1/+1 counter on it."},
+    {name:"Sprout Seeker",       art:"🌱", cost:1, type:"creature", p:3, t:2, firstStrike:true, text:"First strike: deals damage before blockers strike back."},
+    {name:"Moonglade Druid",     art:"🌙", cost:2, type:"creature", p:2, t:4, ramp:1, ability:{cost:2, counter:true}, text:"Gives 1 extra Essence every turn. {2}, tap: +1/+1 counter on it."},
     {name:"Thessaly, Grove Queen", art:"🌳", cost:5, type:"creature", p:3, t:5, vigilance:true, reach:true, hexproof:true, legendary:true, lord:{p:0,t:1}, text:"Legendary. Vigilance, reach, hexproof. Your other creatures get +0/+1."},
-    {name:"Thornwatch Sentinel", art:"🛡️", cost:3, type:"creature", p:2, t:5, defender:true, reach:true, indestructible:true, ability:{cost:2, dmgCreature:1}, text:"Defender. Reach. Indestructible. {2}, tap: 1 damage to a creature."},
-    {name:"Vine Warden",         art:"🌿", cost:4, type:"creature", p:4, t:5, vigilance:true, text:"Vigilance: attacks without tapping. Sturdy vines."},
-    {name:"Oakheart Elder",      art:"🌳", cost:6, type:"creature", p:5, t:6, onEnter:{heal:4}, text:"When it arrives: gain 4 life."},
+    {name:"Thornwatch Sentinel", art:"🛡️", cost:2, type:"creature", p:2, t:5, defender:true, reach:true, indestructible:true, ability:{cost:2, dmgCreature:1}, text:"Defender. Reach. Indestructible. {2}, tap: 1 damage to a creature."},
+    {name:"Vine Warden",         art:"🌿", cost:4, type:"creature", p:5, t:5, vigilance:true, text:"Vigilance: attacks without tapping. Sturdy vines."},
+    {name:"Oakheart Elder",      art:"🌳", cost:5, type:"creature", p:5, t:6, onEnter:{heal:4}, text:"When it arrives: gain 4 life."},
     {name:"Healing Dew",         art:"💧", cost:2, type:"spell", instant:true, effect:{heal:4}, text:"Instant. Gain 4 life."},
-    {name:"Thorn Snare",         art:"🥀", cost:2, type:"spell", instant:true, effect:{dmgCreature:3}, text:"Instant. Deal 3 damage to a creature."},
-    {name:"Pathfinder Song",     art:"🎶", cost:2, type:"spell", effect:{draw:1, heal:2}, text:"Draw a card and gain 2 life."}
+    {name:"Thorn Snare",         art:"🥀", cost:2, type:"spell", instant:true, effect:{dmgCreature:4}, text:"Instant. Deal 4 damage to a creature."},
+    {name:"Pathfinder Song",     art:"🎶", cost:2, type:"spell", effect:{draw:1, heal:3}, text:"Draw a card and gain 3 life."}
   ],
   zombie: [
-    {name:"Shambler",      art:"🧟", cost:1, type:"creature", p:1, t:2, lifelink:true, text:"Lifelink: gains life equal to the damage it deals."},
+    {name:"Shambler",      art:"🧟", cost:1, type:"creature", p:2, t:2, lifelink:true, text:"Lifelink: gains life equal to the damage it deals."},
     {name:"Morrigar, Bone Queen", art:"💀", cost:5, type:"creature", p:3, t:4, lifelink:true, legendary:true, lord:{p:1,t:1}, text:"Legendary. Lifelink. Your other creatures get +1/+1."},
     {name:"Grave Digger",  art:"⛏️", cost:2, type:"creature", p:2, t:2, onEnter:{draw:1}, text:"When it arrives: draw a card."},
     {name:"Plague Bat",    art:"🦇", cost:2, type:"creature", p:2, t:1, haste:true, vigilance:true, flying:true, text:"Haste. Flying. Vigilance: attacks without tapping."},
-    {name:"Bog Walker",    art:"🌫️", cost:3, type:"creature", p:3, t:3, recover:true, text:"Recover: returns to hand once when it dies."},
+    {name:"Bog Walker",    art:"🌫️", cost:3, type:"creature", p:3, t:4, recover:true, text:"Recover: returns to hand once when it dies."},
     {name:"Ghoul Captain", art:"💀", cost:4, type:"creature", p:4, t:4, haste:true, firstStrike:true, text:"Haste. First strike: deals damage before blockers strike back."},
     {name:"Bone Colossus", art:"🦴", cost:5, type:"creature", p:5, t:5, recover:true, trample:true, text:"Trample. Recover: returns to hand once when it dies."},
     {name:"Grave Chill",   art:"❄️", cost:2, type:"spell", instant:true, effect:{dmgCreature:2}, text:"Instant. Deal 2 damage to a creature."},
@@ -449,7 +459,7 @@ const POOL = {
   knight: [
     {name:"Squire",           art:"🛡️", cost:1, type:"creature", p:2, t:2, vigilance:true, text:"Vigilance: attacks without tapping, so it can still block."},
     {name:"Chapel Priest",    art:"⛪", cost:2, type:"creature", p:2, t:3, onEnter:{heal:2}, text:"When it arrives: gain 2 life."},
-    {name:"Lancer",           art:"🏇", cost:3, type:"creature", p:3, t:2, firstStrike:true, text:"First strike: deals damage before blockers strike back."},
+    {name:"Lancer",           art:"🏇", cost:3, type:"creature", p:3, t:3, firstStrike:true, text:"First strike: deals damage before blockers strike back."},
     {name:"Royal Herald",     art:"📯", cost:3, type:"creature", p:2, t:3, onEnter:{draw:1}, text:"When it arrives: draw a card."},
     {name:"Paladin",          art:"⚔️", cost:4, type:"creature", p:3, t:5, lifelink:true, text:"Lifelink: gains life equal to the damage it deals."},
     {name:"Sky Cavalry",      art:"🐎", cost:4, type:"creature", p:3, t:3, flying:true, text:"Flying: only flying or reach creatures can block it."},
@@ -458,26 +468,26 @@ const POOL = {
     {name:"Aldric, Lord Marshal", art:"🛡️", cost:5, type:"creature", p:4, t:4, firstStrike:true, legendary:true, lord:{p:1,t:0}, text:"Legendary. First strike. Your other creatures get +1/+0."},
   ],
   dragon: [
-    {name:"Ember Whelp",  art:"🔥", cost:1, type:"creature", p:2, t:1, haste:true, text:"Haste: can attack the turn it arrives."},
-    {name:"Flame Drake",  art:"🐲", cost:2, type:"creature", p:2, t:2, flying:true, text:"Flying: only flying or reach creatures can block it."},
-    {name:"Brood Mother", art:"🥚", cost:3, type:"creature", p:2, t:3, onEnter:{dmgPlayer:2}, text:"When it arrives: deal 2 damage to the opponent."},
+    {name:"Ember Whelp",  art:"🔥", cost:1, type:"creature", p:2, t:2, haste:true, text:"Haste: can attack the turn it arrives."},
+    {name:"Flame Drake",  art:"🐲", cost:2, type:"creature", p:3, t:2, flying:true, text:"Flying: only flying or reach creatures can block it."},
+    {name:"Brood Mother", art:"🥚", cost:3, type:"creature", p:3, t:3, onEnter:{dmgPlayer:2}, text:"When it arrives: deal 2 damage to the opponent."},
     {name:"Vorax, Ancient Wyrm", art:"🐉", cost:5, type:"creature", p:4, t:5, flying:true, legendary:true, lord:{p:1,t:0}, text:"Legendary. Flying. Your other creatures get +1/+0."},
     {name:"Cinder Wyrm",  art:"🌋", cost:4, type:"creature", p:4, t:4, haste:true, trample:true, text:"Haste. Trample: damage beyond the blocker goes to the player."},
-    {name:"Hoard Dragon", art:"💎", cost:5, type:"creature", p:5, t:5, onEnter:{draw:1}, text:"When it arrives: draw a card."},
+    {name:"Hoard Dragon", art:"💎", cost:4, type:"creature", p:5, t:5, onEnter:{draw:1}, text:"When it arrives: draw a card."},
     {name:"Elder Dragon", art:"🐉", cost:6, type:"creature", p:6, t:6, flying:true, onEnter:{dmgPlayer:2}, text:"Flying. When it arrives: deal 2 damage to the opponent."},
     {name:"Hot Coals",    art:"☄️", cost:2, type:"spell", instant:true, effect:{dmgCreature:2}, text:"Instant. Deal 2 damage to a creature."},
     {name:"Dragonfire",   art:"🔥", cost:3, type:"spell", instant:true, effect:{dmgCreature:4}, text:"Instant. Deal 4 damage to a creature."}
   ],
   merfolk: [
-    {name:"Tide Runner",    art:"🐟", cost:1, type:"creature", p:1, t:2, firstStrike:true, text:"First strike: deals damage before blockers strike back."},
-    {name:"Lyra, Tidecaller", art:"🧜", cost:4, type:"creature", p:3, t:5, flying:true, legendary:true, lord:{p:0,t:1}, text:"Legendary. Flying. Your other creatures get +0/+1."},
-    {name:"Current Caller", art:"🌊", cost:2, type:"creature", p:2, t:2, flash:true, onEnter:{draw:1}, text:"Flash. When it arrives: draw a card."},
-    {name:"Riptide Eel",    art:"🐍", cost:3, type:"creature", p:3, t:2, menace:true, text:"Menace: needs two blockers."},
+    {name:"Tide Runner",    art:"🐟", cost:1, type:"creature", p:2, t:2, firstStrike:true, ability:{cost:1, heal:1}, text:"First strike: deals damage before blockers strike back. {1}, tap: gain 1 life."},
+    {name:"Lyra, Tidecaller", art:"🧜", cost:4, type:"creature", p:4, t:5, flying:true, legendary:true, lord:{p:0,t:1}, text:"Legendary. Flying. Your other creatures get +0/+1."},
+    {name:"Current Caller", art:"🌊", cost:2, type:"creature", p:3, t:2, flash:true, onEnter:{draw:1}, text:"Flash. When it arrives: draw a card."},
+    {name:"Riptide Eel",    art:"🐍", cost:3, type:"creature", p:3, t:3, menace:true, ability:{cost:2, dmgCreature:1}, text:"Menace: needs two blockers. {2}, tap: 1 damage to a creature."},
     {name:"Kelp Serpent",   art:"🦑", cost:4, type:"creature", p:3, t:5, reach:true, ability:{cost:1, heal:1}, text:"Reach. {1}, tap: gain 1 life."},
     {name:"Storm Whale",    art:"🐳", cost:5, type:"creature", p:4, t:6, trample:true, onEnter:{dmgPlayer:2}, text:"Trample. When it arrives: deal 2 damage to the opponent."},
-    {name:"Pearl Matriarch", art:"🔱", cost:6, type:"creature", p:5, t:6, flying:true, lifelink:true, text:"Flying. Lifelink: gains life equal to the damage it deals."},
-    {name:"Undertow",       art:"🌀", cost:2, type:"spell", instant:true, effect:{dmgCreature:2}, text:"Instant. Deal 2 damage to a creature."},
-    {name:"Tidal Surge",    art:"🌊", cost:3, type:"spell", effect:{dmgPlayer:3}, text:"Deal 3 damage to the opponent."}
+    {name:"Pearl Matriarch", art:"🔱", cost:5, type:"creature", p:5, t:6, flying:true, lifelink:true, text:"Flying. Lifelink: gains life equal to the damage it deals."},
+    {name:"Undertow",       art:"🌀", cost:2, type:"spell", instant:true, effect:{dmgCreature:3}, text:"Instant. Deal 3 damage to a creature."},
+    {name:"Tidal Surge",    art:"🌊", cost:3, type:"spell", effect:{dmgPlayer:4}, text:"Deal 4 damage to the opponent."}
   ]
 };
 
@@ -503,8 +513,8 @@ const ICON = {
   star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.4 9.3l6-.7z"/>',
   card:'<rect x="6" y="4" width="12" height="16" rx="2"/><path d="M10 9h4"/>',
   target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
-  bannerOn:'<rect x="3" y="7" width="18" height="10" rx="3"/><path d="M8 12h8"/>',
-  bannerOff:'<rect x="3" y="7" width="18" height="10" rx="3"/><path d="M8 12h8"/><path d="M3 3l18 18"/>',
+  bannerOn:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><path d="M7 13h10M7 16h6"/>',
+  bannerOff:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><path d="M7 13h10M7 16h6"/><path d="M3 3l18 18"/>',
   soundOn:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 5.5a9 9 0 010 13"/>',
   soundOff:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6"/>',
   vibOn:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M3.5 8.5v7M20.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/>',
@@ -827,7 +837,9 @@ const LAND = {
 const faceOf = p => FAC_ICON[p.faction];
 
 function schedule(fn, ms = 700){
-  setTimeout(() => { if(!G) return; fn(); render(); }, ms);
+  // After a big hit the computer waits a moment, so the damage registers before its next action
+  const hold = G && G._pauseUntil ? Math.max(0, G._pauseUntil - Date.now()) : 0;
+  setTimeout(() => { if(!G) return; fn(); render(); }, ms + hold);
 }
 
 function shuffle(a){
@@ -911,7 +923,7 @@ function cleanup(){
         c.p = c.basep; c.t = c.baset; c.tmpP = 0; c.lordP = 0; c.lordT = 0; c.counters = 0;
         p.hand.push(c); log(`${c.name} returns to hand.`);
       } else {
-        p.grave.push(c); log(`${c.name} dies.`); sfx('death');
+        p.grave.push(c); log(`${c.name} dies.`); sfx('death'); shake(3);
       }
     });
   });
@@ -1258,6 +1270,7 @@ function resolveCombat(){
       def.life -= a.p;
       log(`${a.name} hit for ${a.p}.`);
       if(a.p) fx(def, '-' + a.p);
+      if(a.p){ G.stats.byCard = G.stats.byCard || {}; G.stats.byCard[a.name] = (G.stats.byCard[a.name] || 0) + a.p; }
       if(a.lifelink && a.p){ me.life += a.p; fx(me, '+' + a.p); }
       return;
     }
@@ -1323,12 +1336,50 @@ function aiDamagePass(){
 }
 
 /* Floating numbers: a short "-3" over whatever took the change */
+/* Computer taunts: short, faction-flavoured lines at key moments */
+const TAUNTS = {
+  goblin:  {big:["Your walls won't hold!", "Smash!", "Bigger than your little army!"], low:["Hold on... we're not done!", "The mountain still stands!"], threat:["Your lands will burn!", "Goblins never sleep!"]},
+  elf:     {big:["The forest is not impressed.", "Nature always answers back."], low:["Our roots run deep.", "The grove will hold."], threat:["Your forest is ours!", "The leaves are closing in."]},
+  zombie:  {big:["Hungry... for more.", "Your bones will join us."], low:["We cannot die so easily.", "Still standing... still hungry."], threat:["The swamp takes you all.", "Lie down. Stay down."]},
+  knight:  {big:["Charge!", "For the crown!"], low:["Brave, but beaten.", "Our banners are not lowered yet!"], threat:["Your gates are breached!", "Surrender or fall!"]},
+  dragon:  {big:["Feel my fire!", "Ash is all that remains!"], low:["You have wounded me... enough!", "Dragons do not fall so quickly!"], threat:["My flames will take your lands!", "Your last breath is near!"]},
+  merfolk: {big:["The tide rises!", "Drowned and swept away!"], low:["The tide is not finished yet!", "Deep waters still hold!"], threat:["The sea will swallow you!", "The current drags you down!"]}
+};
+function taunt(kind){
+  if(!G || G.over || !G.vsAI) return;
+  const now = Date.now();
+  if(G._tauntAt && now - G._tauntAt < 3500) return;
+  const ai = G.players[1 - G.human], lines = TAUNTS[ai.faction] && TAUNTS[ai.faction][kind];
+  if(!lines) return;
+  G._tauntAt = now;
+  let el = document.getElementById('taunt');
+  if(!el){ el = document.createElement('div'); el.id = 'taunt'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = lines[Math.floor(Math.random() * lines.length)];
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+/* A short screen shake; skipped when the device asks for reduced motion */
+function shake(px){
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const b = document.body;
+  b.classList.remove('shake'); void b.offsetWidth;
+  b.style.setProperty('--shake', px + 'px');
+  b.classList.add('shake');
+  setTimeout(() => b.classList.remove('shake'), 400);
+}
+
 function fx(target, text){
   // soft tones: a low pluck for damage, a bright rise for life gained
   sfx(text[0] === '+' ? 'heal' : 'hit');
   target._good = text[0] === '+';
   if(target.life !== undefined && text[0] === '-' && G.stats) G.stats.dealt[1 - G.players.indexOf(target)] += parseInt(text.slice(1)) || 0;
   if(text[0] === '-') buzz(30);
+  if(text[0] === '-' && G && G.vsAI){
+    const n = parseInt(text.slice(1)) || 0;
+    if(target === G.players[G.human]){ if(n >= 4){ shake(5); taunt('big'); G._pauseUntil = Date.now() + 350; } }
+    else if(target.life > 0 && target.life <= 5){ taunt('low'); }
+  }
   target._fx = text;
   target._hit = true; // the card shakes once when it takes damage
   setTimeout(() => { delete target._fx; delete target._hit; delete target._good; if(G) render(); }, 1100);
@@ -1468,6 +1519,7 @@ function aiTarget(dmg){
 
 function aiMain(){
   if(G.over || G.phase !== 'main' || G.active === G.human) return;
+  if(G.players[G.human].life <= 5 && G._threatTurn !== G.turn){ G._threatTurn = G.turn; taunt('threat'); }
   if(G.stack.length){ schedule(aiMain, 700); return; }
   if(G.targeting){ schedule(aiMain, 700); return; }
   const p = cur();
@@ -1494,6 +1546,18 @@ function aiMain(){
     schedule(aiMain, 700);
     return;
   }
+  // Computer uses a ready creature ability: heal when low, grow with counters, or ping a creature
+  const ab = usableAbilities().find(c => c.ability.counter || (c.ability.heal && p.life <= 12) || (c.ability.dmgCreature && aiTarget(c.ability.dmgCreature)));
+  if(ab){
+    const a = ab.ability;
+    p.spent += a.cost; ab.tapped = true; sfx('tick');
+    if(a.heal){ p.life += a.heal; fx(p, '+' + a.heal); log(`${ab.name} gained ${a.heal} life.`); }
+    else if(a.counter){ ab.p += 1; ab.t += 1; ab.counters = (ab.counters || 0) + 1; log(`${ab.name} gets a +1/+1 counter.`); }
+    else if(a.dmgCreature){ G.targeting = {abilityOf: ab, caster: G.active}; resolveTarget(aiTarget(a.dmgCreature)); }
+    schedule(aiMain, 700);
+    return;
+  }
+
   schedule(aiAttack, 700);
 }
 
@@ -1795,7 +1859,7 @@ function overlayHtml(){
         (hasSave() ? `<button class="menu-btn gold" data-act="resume">Resume game<small>Pick up where you left off</small></button>` : '') +
         `<button class="menu-btn gold" data-act="menuai">Play vs Computer<small>Choose your deck</small></button>` +
         `<button class="menu-btn" data-act="menuhot">Two players<small>Hotseat, one device</small></button>` +
-        `<button class="menu-btn" data-act="menuguide">Icon guide<small>What each icon means</small></button>` +
+        `<button class="menu-btn" data-act="menuguide">How to play<small>Rules and icons</small></button>` +
         `<button class="menu-btn" data-act="menuinstall">Install the app<small>Add it to your phone or computer</small></button>` +
         `<div class="iconrow">` +
         `<button class="setbtn${settings.banner ? '' : ' off'}" data-act="togglebanner" aria-label="Banner ${settings.banner ? 'on' : 'off'}" title="Banner">${ico(settings.banner ? 'bannerOn' : 'bannerOff', 26)}</button>` +
@@ -1878,6 +1942,7 @@ function overlayHtml(){
       `<p>Round ${G.turn} · ${p0.name} at ${Math.max(0, p0.life)} life · ${p1.name} at ${Math.max(0, p1.life)} life</p>` +
       `<p>Damage dealt: ${p0.name} ${G.stats.dealt[0]} · ${p1.name} ${G.stats.dealt[1]}</p>` +
       `<p>Cards drawn: ${G.stats.drawn[0]} · ${G.stats.drawn[1]}</p>` +
+      (() => { const m = Object.entries(G.stats.byCard || {}).sort((x, y) => y[1] - x[1])[0]; return m ? `<p>MVP: ${m[0]} with ${m[1]} damage to players</p>` : ''; })() +
       `<button class="menu-btn gold" data-act="rematch">Play again<small>Same decks</small></button>` +
       `<button class="menu-btn" data-act="new">Back to menu</button></div>`;
   }
