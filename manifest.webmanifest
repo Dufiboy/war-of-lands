@@ -8,6 +8,11 @@
   "background_color": "#1f3d2c",
   "theme_color": "#1f3d2c",
   "icons": [
-    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icon-mac.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }

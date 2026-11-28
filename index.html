@@ -389,6 +389,14 @@ body.shake{animation:shakeAll .38s ease-out}
 #taunt.show{opacity:1;transform:translate(-50%,0)}
 html[data-theme=light] #taunt{background:#fffaf0ee;color:#2a1f0e}
 @media (prefers-reduced-motion: reduce){#taunt{transition:none}}
+
+/* Fun touches: last-card tag, legend flash, win confetti */
+.lastcard{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#c0392b;color:#fff;font-size:11px;font-weight:800;letter-spacing:.04em;vertical-align:middle}
+@media (prefers-reduced-motion: no-preference){.lastcard{animation:lastPulse 1.2s ease-in-out infinite}}
+@keyframes lastPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.legflash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 55%,#f5c75a77,transparent 62%);opacity:0;animation:legfade .8s ease-out forwards;z-index:15}
+@keyframes legfade{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.confetti{position:fixed;left:0;top:0;width:8px;height:12px;border-radius:2px;pointer-events:none;z-index:30}
 </style>
 </head>
 <body>
@@ -767,20 +775,50 @@ function sfx(kind){
   try{
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     if(AC.state === 'suspended') AC.resume();
-    const cfg = {tick:['sine',660,520,.08,.10], whoosh:['triangle',320,110,.18,.10],
-                 hit:['sine',420,260,.12,.05], heal:['sine',520,780,.18,.05],
-                 win:['triangle',523,784,.5,.18],
-                 spell:['triangle',440,880,.15,.12], chime:['sine',880,1320,.25,.12], death:['sine',330,180,.35,.05],
-                 turn:['sine',392,523,.2,.10], block:['square',220,330,.08,.10]}[kind];
-    if(!cfg) return;
-    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
-    o.type = cfg[0];
-    o.frequency.setValueAtTime(cfg[1], t);
-    o.frequency.exponentialRampToValueAtTime(cfg[2], t + cfg[3]);
-    g.gain.setValueAtTime(Math.min(0.4, cfg[4] * 2.5), t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + cfg[3] + 0.1);
-    o.connect(g); g.connect(AC.destination);
-    o.start(t); o.stop(t + cfg[3] + 0.12);
+    const t = AC.currentTime, out = AC.destination;
+    /* A tone with a quick attack and a smooth fade, optionally gliding from f0 to f1 */
+    const tone = (type, f0, f1, dur, start = 0, peak = 0.25) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f0, t + start);
+      if(f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + start + dur);
+      g.gain.setValueAtTime(0.0001, t + start);
+      g.gain.exponentialRampToValueAtTime(peak, t + start + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + start + dur);
+      o.connect(g); g.connect(out);
+      o.start(t + start); o.stop(t + start + dur + 0.05);
+    };
+    /* Filtered noise: the basis of the card "shhh", swooshes, clinks and cracks */
+    const noise = (dur, start, peak, type, f0, f1 = f0, q = 1) => {
+      const len = Math.ceil(AC.sampleRate * dur), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+      for(let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const src = AC.createBufferSource(); src.buffer = buf;
+      const f = AC.createBiquadFilter();
+      f.type = type; f.Q.value = q;
+      f.frequency.setValueAtTime(f0, t + start);
+      if(f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + start + dur);
+      const g = AC.createGain();
+      g.gain.setValueAtTime(0.0001, t + start);
+      g.gain.exponentialRampToValueAtTime(peak, t + start + Math.min(0.02, dur * 0.3));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + start + dur);
+      src.connect(f); f.connect(g); g.connect(out);
+      src.start(t + start); src.stop(t + start + dur + 0.05);
+    };
+    switch(kind){
+      case 'card':    noise(0.22, 0, 0.35, 'bandpass', 2600, 1100, 0.9); break;   // a card sliding onto the table: "shhh"
+      case 'land':    tone('sine', 140, 60, 0.2, 0, 0.6); noise(0.05, 0, 0.12, 'lowpass', 600, 300); break; // a soft earthy thud
+      case 'tick':    tone('sine', 900, 600, 0.05, 0, 0.2); break;               // small tap
+      case 'chime':   tone('sine', 880, 880, 0.6, 0, 0.2); tone('sine', 1320, 1320, 0.5, 0, 0.08); break;
+      case 'whoosh':  noise(0.28, 0, 0.3, 'bandpass', 400, 1600, 1.2); break;   // attack swoosh
+      case 'block':   tone('triangle', 1800, 1500, 0.15, 0, 0.2); noise(0.04, 0, 0.2, 'highpass', 3000); break; // metal clink
+      case 'hit':     tone('sine', 180, 70, 0.18, 0, 0.5); noise(0.07, 0, 0.25, 'highpass', 1500); break;     // damage thud and crack
+      case 'heal':    [660, 880, 1100].forEach((f, i) => tone('sine', f, f, 0.25, i * 0.06, 0.18)); break;   // rising sparkle
+      case 'death':   noise(0.5, 0, 0.3, 'lowpass', 900, 150, 0.7); tone('sine', 300, 80, 0.5, 0, 0.25); break;
+      case 'spell':   tone('triangle', 600, 1200, 0.25, 0, 0.2); noise(0.25, 0, 0.12, 'bandpass', 2000, 4000, 2); break;
+      case 'turn':    tone('sine', 523, 523, 0.6, 0, 0.2); tone('sine', 1046, 1046, 0.4, 0, 0.06); break; // bell
+      case 'win':     [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, 0.5, i * 0.12, 0.22)); break; // fanfare
+      default: return;
+    }
   }catch(e){}
 }
 function unlockAudio(){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if(AC.state === 'suspended') AC.resume(); }catch(e){} }
@@ -1049,11 +1087,12 @@ function playCard(i){
 
   if(c.type === 'land'){
     if(p.landsPlayed >= 1){ G.msg = 'Only one land per turn.'; return; }
-    p.hand.splice(i, 1); p.lands.push(c); p.landsPlayed++; sfx('tick');
+    p.hand.splice(i, 1); p.lands.push(c); p.landsPlayed++; sfx('land');
     log(`${p.name} played a ${c.name}.`);
     return;
   }
   if(c.cost > avail(p)){ G.msg = `Needs ${c.cost} Essence.`; return; }
+  sfx('card');
 
   if(c.type === 'artifact'){
     p.hand.splice(i, 1); p.spent += c.cost; p.lands.push(c);
@@ -1064,7 +1103,7 @@ function playCard(i){
   if(c.type === 'creature'){
     p.hand.splice(i, 1); p.spent += c.cost;
     c.sick = !c.haste;
-    if(c.legendary) p.field.unshift(c); else p.field.push(c); // legends always sit at the left end of the row
+    if(c.legendary){ p.field.unshift(c); legendFlash(); } else p.field.push(c); // legends always sit at the left end of the row
     applyLords();
     log(`${p.name} cast ${c.name}.`);
     if(c.onEnter) applyEffect(c.onEnter, p, opp(), c);
@@ -1338,12 +1377,12 @@ function aiDamagePass(){
 /* Floating numbers: a short "-3" over whatever took the change */
 /* Computer taunts: short, faction-flavoured lines at key moments */
 const TAUNTS = {
-  goblin:  {big:["Your walls won't hold!", "Smash!", "Bigger than your little army!"], low:["Hold on... we're not done!", "The mountain still stands!"], threat:["Your lands will burn!", "Goblins never sleep!"]},
-  elf:     {big:["The forest is not impressed.", "Nature always answers back."], low:["Our roots run deep.", "The grove will hold."], threat:["Your forest is ours!", "The leaves are closing in."]},
-  zombie:  {big:["Hungry... for more.", "Your bones will join us."], low:["We cannot die so easily.", "Still standing... still hungry."], threat:["The swamp takes you all.", "Lie down. Stay down."]},
-  knight:  {big:["Charge!", "For the crown!"], low:["Brave, but beaten.", "Our banners are not lowered yet!"], threat:["Your gates are breached!", "Surrender or fall!"]},
-  dragon:  {big:["Feel my fire!", "Ash is all that remains!"], low:["You have wounded me... enough!", "Dragons do not fall so quickly!"], threat:["My flames will take your lands!", "Your last breath is near!"]},
-  merfolk: {big:["The tide rises!", "Drowned and swept away!"], low:["The tide is not finished yet!", "Deep waters still hold!"], threat:["The sea will swallow you!", "The current drags you down!"]}
+  goblin:  {legend:["Behold my champion!", "The warchief arrives!"], big:["Your walls won't hold!", "Smash!", "Bigger than your little army!"], low:["Hold on... we're not done!", "The mountain still stands!"], threat:["Your lands will burn!", "Goblins never sleep!"]},
+  elf:     {legend:["The grove sends its guardian.", "Ancient power awakens."], big:["The forest is not impressed.", "Nature always answers back."], low:["Our roots run deep.", "The grove will hold."], threat:["Your forest is ours!", "The leaves are closing in."]},
+  zombie:  {legend:["Rise, my lord!", "The dead march with me."], big:["Hungry... for more.", "Your bones will join us."], low:["We cannot die so easily.", "Still standing... still hungry."], threat:["The swamp takes you all.", "Lie down. Stay down."]},
+  knight:  {legend:["The lord marshal takes the field!", "Hold the line!"], big:["Charge!", "For the crown!"], low:["Brave, but beaten.", "Our banners are not lowered yet!"], threat:["Your gates are breached!", "Surrender or fall!"]},
+  dragon:  {legend:["Bow before the wyrm!", "The sky belongs to me."], big:["Feel my fire!", "Ash is all that remains!"], low:["You have wounded me... enough!", "Dragons do not fall so quickly!"], threat:["My flames will take your lands!", "Your last breath is near!"]},
+  merfolk: {legend:["The deep sends its queen!", "Rise from the tide!"], big:["The tide rises!", "Drowned and swept away!"], low:["The tide is not finished yet!", "Deep waters still hold!"], threat:["The sea will swallow you!", "The current drags you down!"]}
 };
 function taunt(kind){
   if(!G || G.over || !G.vsAI) return;
@@ -1369,6 +1408,32 @@ function shake(px){
   setTimeout(() => b.classList.remove('shake'), 400);
 }
 
+/* A brief gold flash when a legend arrives */
+function legendFlash(){
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const d = document.createElement('div');
+  d.className = 'legflash';
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 900);
+}
+/* Confetti in the winner's colour on the win screen */
+function winBurst(colour){
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const H = innerHeight, W = innerWidth, cols = [colour, '#f5c75a', '#ffffff'];
+  for(let i = 0; i < 60; i++){
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    el.style.background = cols[i % cols.length];
+    document.body.appendChild(el);
+    const x0 = Math.random() * W, dx = (Math.random() - 0.5) * 240, spin = (Math.random() < 0.5 ? -1 : 1) * (360 + Math.random() * 540);
+    const dur = 1400 + Math.random() * 1200, delay = Math.random() * 300;
+    const anim = el.animate([
+      {transform: `translate(${x0}px, -24px) rotate(0deg)`, opacity: 1},
+      {transform: `translate(${x0 + dx}px, ${H + 40}px) rotate(${spin}deg)`, opacity: 0.9}
+    ], {duration: dur, delay, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'backwards'});
+    anim.onfinish = () => el.remove();
+  }
+}
 function fx(target, text){
   // soft tones: a low pluck for damage, a bright rise for life gained
   sfx(text[0] === '+' ? 'heal' : 'hit');
@@ -1541,6 +1606,7 @@ function aiMain(){
       G.targeting = {card: best.c, caster: G.active};
       resolveTarget([...p.field].sort((a, b) => b.p - a.p)[0]);
     } else {
+      if(best.c.legendary) taunt('legend');
       playCard(best.i);
     }
     schedule(aiMain, 700);
@@ -1639,7 +1705,7 @@ function flashCast(i, p){
   if(!c) return;
   if(c.cost > avail(p)){ G.msg = `Needs ${c.cost} Essence.`; return; }
   p.hand.splice(i, 1); p.spent += c.cost; c.sick = !c.haste;
-  if(c.legendary) p.field.unshift(c); else p.field.push(c); applyLords();
+  if(c.legendary){ p.field.unshift(c); legendFlash(); } else p.field.push(c); applyLords();
   log(`${p.name} flashed in ${c.name}.`); sfx('tick');
   if(c.onEnter) applyEffect(c.onEnter, p, opp(), c);
   checkWin();
@@ -1771,6 +1837,7 @@ function tagHtml(p, isActive){
   const idx = G.players.indexOf(p);
   return `<div class="tag ${isActive ? 'active' : ''}">` +
     `<div class="dpile" title="Cards left in deck"><span class="dback"></span><span class="dback"></span><b class="dcount">${p.library.length}</b></div>` +
+    (p.library.length === 1 ? `<span class="lastcard">Last card</span>` : '') +
     `<div class="gpile" data-act="viewgrave" data-p="${idx}" title="Graveyard"><span class="dback g"></span><b class="dcount">${p.grave.length}</b></div>` +
     `<div class="life ${low} ${p._hit ? (p._good ? 'healed' : 'hitlife') : ''}" title="Life"><small>Life</small><b>${p.life}</b>${p._fx ? `<span class="fx">${p._fx}</span>` : ''}</div>` +
   `</div>`;
@@ -1937,7 +2004,7 @@ function overlayHtml(){
   }
   if(G.over){
     const [p0, p1] = G.players;
-    if(!G._won){ G._won = true; sfx('win'); }
+    if(!G._won){ G._won = true; sfx('win'); setTimeout(() => winBurst(PAL[G.players[G.over.winner].faction][1]), 150); }
     return `<div class="box"><div class="win-emb" style="color:${PAL[G.players[G.over.winner].faction][1]}">${emblem(G.players[G.over.winner].faction)}</div><h2>${G.players[G.over.winner].name} win!</h2><p>${G.over.reason}</p>` +
       `<p>Round ${G.turn} · ${p0.name} at ${Math.max(0, p0.life)} life · ${p1.name} at ${Math.max(0, p1.life)} life</p>` +
       `<p>Damage dealt: ${p0.name} ${G.stats.dealt[0]} · ${p1.name} ${G.stats.dealt[1]}</p>` +

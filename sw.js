@@ -1,5 +1,5 @@
-const V = 'wol-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png'];
+const V = 'wol-v2';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-mac.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
