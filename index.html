@@ -612,9 +612,10 @@ const POOL = {
     {name:"Tomb Scribe", art:"🖋️", cost:2, type:"creature", p:3, t:3, onEnter:{mill:2}, text:"When this creature enters, the opponent mills 2 cards."},
     {name:"Scroll Thief", art:"🦉", cost:2, type:"creature", p:2, t:3, onHit:{mill:3}, text:"Whenever this creature deals combat damage to a player, that player mills 3 cards."},
     {name:"Archive Warden", art:"📚", cost:3, type:"creature", p:3, t:5, defender:true, reach:true, text:"Defender, reach."},
+    {name:"Stacks Keeper", art:"🗄️", cost:3, type:"creature", p:2, t:4, millLife:1, text:"Whenever the opponent mills cards, you gain 1 life for each card milled."},
     {name:"Quarry Mage", art:"🧙", cost:3, type:"creature", p:3, t:3, onEnter:{mill:3, draw:1}, text:"When this creature enters, the opponent mills 3 cards. Draw a card."},
-    {name:"Hollow Reaper", art:"💀", cost:4, type:"creature", p:4, t:4, menace:true, text:"Menace."},
-    {name:"Sealed Titan", art:"🗿", cost:4, type:"creature", p:4, t:5, trample:true, text:"Trample."},
+    {name:"Index Acolyte", art:"📖", cost:3, type:"creature", p:2, t:3, ramp:1, onEnter:{mill:1, heal:1}, text:"Taps for 1 mana while on the field. When this creature enters, the opponent mills 1 card and you gain 1 life."},
+    {name:"Sealed Titan", art:"🗿", cost:4, type:"creature", p:4, t:5, trample:true, millOnDamage:1, text:"Trample. Whenever this creature deals damage to the opponent, the opponent mills that many cards."},
     {name:"Page Turn", art:"📖", cost:2, type:"spell", instant:true, effect:{mill:4, draw:1}, text:"Instant. The opponent mills 4 cards. Draw a card."},
     {name:"Lord Quillon", art:"🕯️", cost:5, type:"creature", p:3, t:6, legendary:true, lord:{p:1,t:1}, onEnter:{mill:4}, ability:{cost:2, mill:1}, text:"Legendary. When this creature enters, the opponent mills 4 cards. Other creatures you control get +1/+1. {2}, Tap: the opponent mills 1 card."}
   ]
@@ -885,7 +886,7 @@ Object.assign(ART, {
   "Lightbringer":["face","angel","candle"], "Psalm Singer":["face","angel","hymn"], "Radiant Lancer":["face","angel","lance"],
   "Seraph of Dawn":["face","angel","sun"], "Holy Light":["spell","sunC"], "Archangel Veyra":["face","angel","crown"],
   "Page Runner":["face","mill","scroll"], "Tomb Scribe":["face","mill","quill"], "Scroll Thief":["face","mill","scroll"],
-  "Archive Warden":["face","mill","book"], "Quarry Mage":["face","mill","candle"], "Hollow Reaper":["face","mill","skull"],
+  "Archive Warden":["face","mill","book"], "Stacks Keeper":["face","mill","quill"], "Quarry Mage":["face","mill","candle"], "Index Acolyte":["face","mill","quill"],
   "Sealed Titan":["golem"], "Page Turn":["spell","bookC"], "Lord Quillon":["face","mill","crown"]
 });
 function artBody(name){
@@ -1168,6 +1169,11 @@ function drawCard(p){
   if(G.stats) G.stats.drawn[G.players.indexOf(p)]++;
 }
 
+/* Each creature that mills on damage makes the opponent mill for the damage it deals */
+function millForDamage(p, o, n){
+  const k = p.field.reduce((t, c) => t + (c.millOnDamage || 0), 0);
+  if(n > 0 && k) applyEffect({mill: n * k}, p, o, null);
+}
 function applyEffect(eff, p, o, src){
   if(eff.buff) p.field.forEach(x => { x.p += eff.buff; });
   if(eff.pump) p.field.forEach(x => { if(x !== src){ x.p += eff.pump; x.t += eff.pump; } });
@@ -1186,7 +1192,9 @@ function applyEffect(eff, p, o, src){
     }
     applyLords(); log(`${p.name} gets a ${eff.token.name}.`);
   }
-  if(eff.mill){ const n = Math.min(eff.mill, o.library.length); for(let i = 0; i < n; i++) o.grave.push(o.library.pop()); if(n) log(`${o.name} milled ${n} card${n > 1 ? 's' : ''}.`); }
+  if(eff.mill){ const n = Math.min(eff.mill, o.library.length); for(let i = 0; i < n; i++) o.grave.push(o.library.pop()); if(n) log(`${o.name} milled ${n} card${n > 1 ? 's' : ''}.`);
+    const gain = n * p.field.reduce((t, c) => t + (c.millLife || 0), 0);
+    if(n && gain){ p.life += gain; fx(p, '+' + gain); log(`${p.name} gained ${gain} life.`); } }
 }
 
 function checkWin(){
@@ -1570,6 +1578,7 @@ function resolveCombat(){
       def.life -= a.p;
       log(`${a.name} hit for ${a.p}.`);
       if(a.p) fx(def, '-' + a.p);
+      millForDamage(me, def, a.p);
       if(a.onHit) applyEffect(a.onHit, me, def, a);
       if(a.p){ G.stats.byCard = G.stats.byCard || {}; G.stats.byCard[a.name] = (G.stats.byCard[a.name] || 0) + a.p; }
       if(a.lifelink && a.p){ me.life += a.p; fx(me, '+' + a.p); }
@@ -1581,7 +1590,7 @@ function resolveCombat(){
       const src = i === 0 ? a : {...a, p: 0, firstStrike: false, doubleStrike: false, poison: false};
       const r = fightOutcome(src, bl);
       bl.dmg += r.bIn; a.dmg += r.aIn;
-      if(i === 0 && a.trample && a.p > bLeft){ const x = a.p - Math.max(0, bLeft); def.life -= x; fx(def, '-' + x); }
+      if(i === 0 && a.trample && a.p > bLeft){ const x = a.p - Math.max(0, bLeft); def.life -= x; fx(def, '-' + x); millForDamage(me, def, x); }
       if(i === 0 && a.lifelink && r.bIn){ me.life += r.bIn; fx(me, '+' + r.bIn); }
       if(bl.lifelink && r.aIn){ def.life += r.aIn; fx(def, '+' + r.aIn); }
       log(`${bl.name} blocked ${a.name}.`);
