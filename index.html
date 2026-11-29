@@ -549,13 +549,13 @@ const POOL = {
     {name:"Vine Warden",         art:"🌿", cost:4, type:"creature", p:5, t:5, vigilance:true, text:"Vigilance."},
     {name:"Oakheart Elder",      art:"🌳", cost:5, type:"creature", p:5, t:6, onEnter:{heal:5, token:{name:"Elf Token", p:1, t:1}}, text:"When this creature enters, you gain 5 life and create a 1/1 Elf token."},
     {name:"Healing Dew",         art:"💧", cost:2, type:"spell", instant:true, effect:{heal:4}, text:"Instant. You gain 4 life."},
-    {name:"Thorn Snare",         art:"🥀", cost:2, type:"spell", instant:true, effect:{dmgCreature:4}, text:"Instant. Deal 4 damage to target creature."},
+    {name:"Thorn Snare",         art:"🥀", cost:2, type:"spell", instant:true, effect:{dmgCreature:5}, text:"Instant. Deal 5 damage to target creature."},
     {name:"Pathfinder Song",     art:"🎶", cost:2, type:"spell", effect:{draw:1, heal:4}, text:"Draw a card. You gain 4 life."}
   ],
   zombie: [
-    {name:"Shambler",      art:"🧟", cost:1, type:"creature", p:2, t:2, lifelink:true, text:"Lifelink."},
+    {name:"Shambler",      art:"🧟", cost:1, type:"creature", p:1, t:2, lifelink:true, text:"Lifelink."},
     {name:"Morrigar, Bone Queen", art:"💀", cost:5, type:"creature", p:3, t:4, lifelink:true, legendary:true, lord:{p:1,t:1}, text:"Legendary. Lifelink. Other creatures you control get +1/+1."},
-    {name:"Grave Digger",  art:"⛏️", cost:2, type:"creature", p:2, t:3, onEnter:{draw:1}, ability:{cost:2, sac:true, dmgPlayer:2}, text:"When this creature enters, draw a card. {2}, Tap, Sacrifice another creature: deal 2 damage to the opponent."},
+    {name:"Grave Digger",  art:"⛏️", cost:2, type:"creature", p:2, t:3, lifelink:true, onEnter:{draw:1}, ability:{cost:2, sac:true, dmgPlayer:2}, text:"When this creature enters, draw a card. {2}, Tap, Sacrifice another creature: deal 2 damage to the opponent."},
     {name:"Plague Bat",    art:"🦇", cost:2, type:"creature", p:2, t:1, haste:true, vigilance:true, flying:true, text:"Haste, flying, vigilance."},
     {name:"Bog Walker",    art:"🌫️", cost:3, type:"creature", p:3, t:4, recover:true, text:"Recover (once). When this creature dies, return it to your hand."},
     {name:"Ghoul Captain", art:"💀", cost:4, type:"creature", p:4, t:4, haste:true, firstStrike:true, text:"Haste, first strike."},
