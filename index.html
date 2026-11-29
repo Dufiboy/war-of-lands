@@ -413,6 +413,7 @@ html:not([data-theme=light]) .sbtn{background:#3a3024;color:#f4ead2}
 /* Start menu: secondary options in a two-column grid so the menu fits on a phone */
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .mgrid .menu-btn{padding:12px 8px;font-size:15px}
+.mgrid .menu-btn.wide{grid-column:1 / -1}
 .mgrid .menu-btn small{font-size:11px}
 @media (max-width:480px){
   .menu-shield{width:84px;height:101px;margin-bottom:2px}
@@ -420,15 +421,23 @@ html:not([data-theme=light]) .sbtn{background:#3a3024;color:#f4ead2}
   .mgrid .menu-btn{padding:10px 6px}
 }
 
-/* Deck picker: scrolls when the list is longer than the screen, so more decks can be added */
-.box.picker{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 18px 12px}
-.box.picker h2{position:sticky;top:-18px;background:inherit;margin:0 0 6px;padding:4px 0 6px;z-index:1}
-.box.picker .menu-btn{margin:5px 0;padding:10px 12px}
-.box.picker .menu-btn small{margin-top:0}
-.box.picker .deckrow{margin:0}
-.box.picker .deckrow .menu-btn{margin:5px 0}
-.box.picker .deckinfo{margin:5px 0;flex-basis:40px}
+/* Deck picker: title and Back stay put, the deck list scrolls, so more decks can be added */
+.box.picker{display:flex;flex-direction:column;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:18px 16px 14px;overflow:hidden}
+.box.picker h2{flex:0 0 auto;margin:0 0 4px}
+.picklist{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 2px;margin:0 -2px;overscroll-behavior:contain}
+.picksback{flex:0 0 auto;margin:8px 0 0}
+.deckrow{display:flex;align-items:center;gap:6px;margin:6px 0}
+.deckfav,.deckinfo{flex:0 0 40px;width:40px;height:40px;margin:0;padding:0;border-radius:10px;border:1px solid #d9c9a566;background:transparent;color:inherit;cursor:pointer;display:grid;place-items:center}
+.deckfav{color:#8a6d2e;font-size:19px;line-height:1}
+.deckfav.on{color:#f5c75a;background:#1b1409;border-color:#f5c75a}
+.deckrow .menu-btn{margin:0;padding:10px 12px;min-width:0;flex:1 1 auto}
+.deckinfo{font-weight:800;font-size:16px}
 
+/* Online play screens */
+.netcode{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:24px;letter-spacing:.2em;text-align:center;text-transform:uppercase;padding:12px;margin:8px 0;border-radius:12px;border:1px solid #d9c9a566;background:#1b1409;color:#f5ead0}
+.netcodebig{font-size:40px;font-weight:800;letter-spacing:.2em;color:#f5c75a;margin:12px 0}
+.netnote{font-size:14px;opacity:.8;margin:6px 0 12px}
+.netmsg{color:#e8a0a0;font-size:14px;margin:6px 0}
 /* Angel and Mill cards */
 .card.angel{background:linear-gradient(#fffbe8,#f7e7b4);border-color:#d9a441}
 .card.angel .art{background:radial-gradient(#fff3c9,#c9953a)}
@@ -469,6 +478,15 @@ html:not([data-theme=light]) .sbtn{background:#3a3024;color:#f4ead2}
 .decklist h2{text-align:center}
 .dlnote{font-size:13px;opacity:.75;text-align:center;margin:4px 0 0}
 .dlhead{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:14px 0 4px}
+/* Card list: Back stays at the top, only the cards scroll */
+.decklist{display:flex;flex-direction:column;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:hidden;padding:14px 16px 12px;width:min(440px,92vw)}
+.dlbar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;flex:0 0 auto;margin-bottom:4px}
+.dlbar h2{margin:0;text-align:center;font-size:19px}
+.dlspacer{width:1px}
+.dlback{border:0;border-radius:10px;padding:8px 12px;font-size:15px;cursor:pointer;background:#3b3020;color:#f4ead2}
+html[data-theme=light] .dlback{background:#efe3c4;color:#2a1f0e}
+.dllist{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;text-align:left;padding-right:4px}
+.dllist .dlnote{margin:0 0 4px}
 .dlrow{display:grid;grid-template-columns:34px 1fr;gap:2px 8px;padding:7px 0;border-bottom:1px solid #8882;font-size:13px;line-height:1.35}
 .dln{font-weight:800;opacity:.8}
 .dlmain{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -908,6 +926,8 @@ function artSVG(c){
 }
 
 let G = null, uid = 1, preview = null;
+/* Online play: the host runs the game, the guest sends taps, both see the room through the artifact's room capability */
+const NET = {role: null, room: null, api: null, cid: Math.random().toString(36).slice(2, 10), code: '', seq: 0, lastSeq: -1, deck: null, guestCid: null, guestDeck: null, timer: null};
 const GHOSTS = []; // creatures that just died, shown fading for a moment
 const EMB = {
   goblin:'M12 2l2.5 4 4.5-1-1 4.5 4 2.5-4 2.5 1 4.5-4.5-1L12 22l-2.5-4-4.5 1 1-4.5-4-2.5 4-2.5-1-4.5 4.5 1z',
@@ -991,6 +1011,20 @@ const SOUND_LABEL = {card: 'Card played', land: 'Land played', tick: 'Card arriv
   whoosh: 'Attack', block: 'Block', hit: 'Damage', heal: 'Healing', death: 'Creature dies', spell: 'Spell', turn: 'Turn change', win: 'Victory'};
 const SOUND_DEFAULT = Object.fromEntries(SOUND_KEYS.map(k => [k, 0]));
 let soundChoice = (() => { try{ return {...SOUND_DEFAULT, ...JSON.parse(localStorage.getItem('wol-sounds') || '{}')}; }catch(e){ return {...SOUND_DEFAULT}; } })();
+/* Deck list for the picker and the favourites kept on this device */
+const DECK_LIST = [
+  {f:'goblin', name:'Goblins', sub:'Fast attacks · Mountain'},
+  {f:'elf', name:'Elves', sub:'Sturdy creatures · Forest'},
+  {f:'zombie', name:'Zombies', sub:'Lifelink and recovery · Swamp'},
+  {f:'knight', name:'Knights', sub:'Flyers and healing · Plains'},
+  {f:'dragon', name:'Dragons', sub:'Big flyers · Mountain'},
+  {f:'merfolk', name:'Merfolk', sub:'Flyers and card draw · Island'},
+  {f:'angel', name:'Angels', sub:'Flyers and lifegain · Plains'},
+  {f:'mill', name:'Mill', sub:'Empty their library · Island'}
+];
+const FAV_KEY = 'wol-favs';
+function favs(){ try{ const a = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function toggleFav(f){ const a = favs(); const i = a.indexOf(f); if(i >= 0) a.splice(i, 1); else a.push(f); try{ localStorage.setItem(FAV_KEY, JSON.stringify(a)); }catch(e){} }
 function saveSounds(){ try{ localStorage.setItem('wol-sounds', JSON.stringify(soundChoice)); }catch(e){} }
 
 function sfx(kind){
@@ -1070,12 +1104,12 @@ const busy = () => {
   if(G.phase === 'main') return G.active !== G.human;
   return G.active === G.human;
 };
-const viewer = () => {
-  if(G.vsAI) return G.human;
+const actorOf = () => {
   if(G.mull) return G.mull.order[G.mull.k];
   if(G.stack.length || G.damageWindow) return G.priority;
   return G.phase === 'block' ? 1 - G.active : G.active;
 };
+const viewer = () => (G.vsAI || G.online) ? G.human : actorOf(); // online: each device always shows its own seat
 const LAND = {
   goblin:{name:'Mountain', art:'⛰️', type:'land', text:'Gives 1 Essence.'},
   elf:{name:'Forest', art:'🌲', type:'land', text:'Gives 1 Essence.'},
@@ -1091,7 +1125,7 @@ const faceOf = p => FAC_ICON[p.faction];
 function schedule(fn, ms = 700){
   // After a big hit the computer waits a moment, so the damage registers before its next action
   const hold = G && G._pauseUntil ? Math.max(0, G._pauseUntil - Date.now()) : 0;
-  setTimeout(() => { if(!G) return; fn(); render(); }, ms + hold);
+  setTimeout(() => { if(!G) return; if(!isGuest()) fn(); render(); }, ms + hold);
 }
 
 function shuffle(a){
@@ -1302,7 +1336,7 @@ function finishEnd(){
   beginTurn(false);
   if(G.vsAI){
     if(G.active !== G.human) schedule(aiMain, 800);
-  } else {
+  } else if(!G.online) {
     G.showPass = `${cur().name}: your turn next.`;
   }
 }
@@ -1476,7 +1510,7 @@ function declareAttack(){
     schedule(() => { aiBlock(); openDamageWindow(); }, 900);
     return;
   }
-  if(!G.vsAI) G.showPass = `${def.name}: pick your blockers.`;
+  if(!G.vsAI && !G.online) G.showPass = `${def.name}: pick your blockers.`;
 }
 
 /* Flying can only be blocked by flying or reach */
@@ -2178,11 +2212,11 @@ function overlayHtml(){
       return `<div class="box">${warLogo('menu-shield', 'menu')}<h2>War of Lands</h2>` +
         (hasSave() ? `<button class="menu-btn gold" data-act="resume">Resume game<small>Pick up where you left off</small></button>` : '') +
         `<button class="menu-btn gold" data-act="menuai">Play vs Computer<small>Choose your deck</small></button>` +
+        `<button class="menu-btn" data-act="menuonline">Play online<small>Two devices, joined with a code</small></button>` +
         `<div class="mgrid">` +
-        `<button class="menu-btn" data-act="menuhot">Two players<small>Hotseat, one device</small></button>` +
         `<button class="menu-btn" data-act="menuguide">How to play<small>Rules and icons</small></button>` +
         `<button class="menu-btn" data-act="menusounds">Sounds<small>Choose each sound effect</small></button>` +
-        `<button class="menu-btn" data-act="menuinstall">Install the app<small>Phone or computer</small></button>` +
+        `<button class="menu-btn wide" data-act="menuinstall">Install the app<small>Phone or computer</small></button>` +
         `</div>` +
         `<div class="iconrow">` +
         `<button class="setbtn${settings.banner ? '' : ' off'}" data-act="togglebanner" aria-label="Banner ${settings.banner ? 'on' : 'off'}" title="Banner">${ico(settings.banner ? 'bannerOn' : 'bannerOff', 26)}</button>` +
@@ -2223,6 +2257,7 @@ function overlayHtml(){
         `</div><button class="menu-btn gfoot" data-act="menuback">Back</button></div>`;
     }
     if(menu.mode === 'cards') return deckCardsHtml(menu.faction);
+  if(['online', 'onjoin', 'onhostwait', 'onjoinwait'].includes(menu.mode)) return netMenuHtml();
     if(menu.mode === 'guide'){
       const steps = [
         'Play a land or a card from your hand.',
@@ -2250,16 +2285,16 @@ function overlayHtml(){
         `</div><button class="menu-btn gfoot" data-act="menuback">Back</button></div>`;
     }
     const who = menu.mode === 'hot' ? `Player ${menu.picks.length + 1}: choose your deck` : 'Choose your deck';
-    return `<div class="box picker"><h2>${who}</h2>` +
-      `<div class="deckrow"><button class="menu-btn gold" data-act="pickdeck" data-f="goblin">${FAC_ICON.goblin} Goblins<small>Fast attacks · Mountain</small></button><button class="deckinfo" data-act="viewdeck" data-f="goblin" aria-label="See goblin cards">i</button></div>` +
-      `<div class="deckrow"><button class="menu-btn gold" data-act="pickdeck" data-f="elf">${FAC_ICON.elf} Elves<small>Sturdy creatures · Forest</small></button><button class="deckinfo" data-act="viewdeck" data-f="elf" aria-label="See elf cards">i</button></div>` +
-      `<div class="deckrow"><button class="menu-btn gold" data-act="pickdeck" data-f="zombie">${FAC_ICON.zombie} Zombies<small>Lifelink and recovery · Swamp</small></button><button class="deckinfo" data-act="viewdeck" data-f="zombie" aria-label="See zombie cards">i</button></div>` +
-      `<div class="deckrow"><button class="menu-btn gold" data-act="pickdeck" data-f="knight">${FAC_ICON.knight} Knights<small>Flyers and healing · Plains</small></button><button class="deckinfo" data-act="viewdeck" data-f="knight" aria-label="See knight cards">i</button></div>` +
-      `<div class="deckrow"><button class="menu-btn gold" data-act="pickdeck" data-f="dragon">${FAC_ICON.dragon} Dragons<small>Big flyers · Mountain</small></button><button class="deckinfo" data-act="viewdeck" data-f="dragon" aria-label="See dragon cards">i</button></div>` +
-      `<div class="deckrow"><button class="menu-btn gold" data-act="pickdeck" data-f="merfolk">${FAC_ICON.merfolk} Merfolk<small>Flyers and card draw · Island</small></button><button class="deckinfo" data-act="viewdeck" data-f="merfolk" aria-label="See merfolk cards">i</button></div>` +
-      `<div class="deckrow"><button class="menu-btn gold" data-act="pickdeck" data-f="angel">${FAC_ICON.angel} Angels<small>Flyers and lifegain · Plains</small></button><button class="deckinfo" data-act="viewdeck" data-f="angel" aria-label="See angel cards">i</button></div>` +
-      `<div class="deckrow"><button class="menu-btn gold" data-act="pickdeck" data-f="mill">${FAC_ICON.mill} Mill<small>Empty their library · Island</small></button><button class="deckinfo" data-act="viewdeck" data-f="mill" aria-label="See mill cards">i</button></div>` +
-      `<button class="menu-btn" data-act="menuback">Back</button></div>`;
+    const fv = favs();
+    const decks = DECK_LIST.slice().sort((a, b) => (fv.includes(b.f) ? 1 : 0) - (fv.includes(a.f) ? 1 : 0));
+    const rows = decks.map(d => {
+      const on = fv.includes(d.f);
+      return `<div class="deckrow"><button class="menu-btn gold" data-act="pickdeck" data-f="${d.f}">${FAC_ICON[d.f]} ${d.name}<small>${d.sub}</small></button>` +
+        `<button class="deckfav${on ? ' on' : ''}" data-act="fav" data-f="${d.f}" aria-pressed="${on}" aria-label="${on ? 'Remove' : 'Add'} ${d.name} ${on ? 'from' : 'to'} favorites" title="${on ? 'Remove from favorites' : 'Add to favorites'}">${on ? '★' : '☆'}</button>` +
+        `<button class="deckinfo" data-act="viewdeck" data-f="${d.f}" aria-label="See ${d.name.toLowerCase()} cards">i</button></div>`;
+    }).join('');
+    return `<div class="box picker"><h2>${who}</h2><div class="picklist">${rows}` +
+      `</div><button class="menu-btn picksback" data-act="menuback">Back</button></div>`;
   }
   if(G.mull){
     const m = G.mull, who = m.order[m.k], P = G.players[who];
@@ -2284,7 +2319,7 @@ function overlayHtml(){
       `<button class="menu-btn" data-act="new">Back to menu</button></div>`;
   }
   // Two players on one device: hide the table until the other player says they are ready
-  if(!G.vsAI && !G.showPass && G.revealedFor !== viewer()) G.showPass = `Pass the device to ${G.players[viewer()].name}.`;
+  if(!G.vsAI && !G.online && !G.showPass && G.revealedFor !== viewer()) G.showPass = `Pass the device to ${G.players[viewer()].name}.`;
   if(G.showPass) return `<div class="box"><p>${G.showPass}</p>` +
     `<button class="menu-btn gold" data-act="ready">Ready</button></div>`;
   return '';
@@ -2325,6 +2360,10 @@ function scheduleAutoPass(){
 }
 
 function render(){
+  renderGame();
+  if(NET.role === 'host') netSendState();
+}
+function renderGame(){
   applyTheme();
   if(pointerDown){ renderPending = true; return; } // don't rebuild the table under a finger; it breaks the tap
   document.body.classList.toggle('nogame', !G); // Home and Log only mean something during a game
@@ -2435,7 +2474,7 @@ function saveable(){
          !G.showPass && !G.mull && !G.damageWindow && !G.selBlocker && !G.discardNeed;
 }
 function saveGame(){
-  if(!saveable()) return;
+  if(!saveable() || G.online) return;
   try{
     const json = JSON.stringify(G);
     if(json !== lastSaved){ localStorage.setItem(SAVE_KEY, json); lastSaved = json; }
@@ -2460,6 +2499,145 @@ function loadGame(){
 }
 
 /* Card list for a deck: its own cards, the shared cards and the lands, built from the same data the game uses */
+
+/* ---- Online play ----
+   The host runs the game. The guest's taps go to the host, which applies them and sends each device its own view:
+   the other player's hand and library are sent as hidden placeholders. Needs the artifact's room capability (claude.ai). */
+const REMOTE_ACTS = ['hand', 'creature', 'attack', 'attackall', 'ability', 'equip', 'resolve', 'dmg', 'end', 'cancel', 'ready', 'letresolve', 'mullstart', 'keep', 'mull', 'rematch'];
+const isGuest = () => NET.role === 'guest';
+function netApi(){
+  if(NET.api) return Promise.resolve(NET.api);
+  return Promise.resolve().then(() => (window.claude && window.claude.use) ? window.claude.use('room') : null)
+    .then(a => { NET.api = a || null; return NET.api; }, () => null);
+}
+function roomCode(){ const k = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return Array.from({length: 6}, () => k[Math.floor(Math.random() * k.length)]).join(''); }
+function netSend(obj){ if(NET.room) NET.room.emit('net', Object.assign({from: NET.cid}, obj)); }
+function netLeave(){
+  clearInterval(NET.timer); NET.timer = null;
+  try{ if(NET.room) NET.room.leave(); }catch(e){}
+  NET.room = null; NET.role = null; NET.guestCid = null; NET.guestDeck = null; NET.code = ''; NET.seq = 0; NET.lastSeq = -1;
+}
+function netFail(){
+  netLeave();
+  menu = {mode: 'online', picks: [], err: 'Online play needs the Claude app (claude.ai). This copy only plays two players on one device.'};
+  render();
+}
+function netHost(deck){
+  const code = roomCode();
+  netLeave();
+  menu = {mode: 'onhostwait', picks: [], code};
+  render();
+  netApi().then(api => {
+    if(!api){ netFail(); return; }
+    NET.role = 'host'; NET.code = code; NET.deck = deck; NET.seq = 0;
+    NET.room = api.join(code);
+    NET.room.on('net', m => netHostMsg(m));
+    NET.timer = setInterval(() => { if(G && G.online && NET.guestCid) netSendState(); }, 2000);
+    render();
+  });
+}
+function netHostMsg(m){
+  if(!m || m.from === NET.cid) return;
+  if(m.k === 'hello'){
+    if(G && G.online && m.from === NET.guestCid){ netSendState(); return; }
+    if(!G && !NET.guestCid){ NET.guestCid = m.from; NET.guestDeck = m.deck; netStart(); }
+    return;
+  }
+  if(m.k === 'intent' && G && G.online && m.from === NET.guestCid) applyRemote(m.el);
+}
+function netStart(){
+  startGame(false, 0, [NET.deck, NET.guestDeck]);
+  G.online = {seat: 0};
+  menu = {mode: null, picks: []};
+  netSendState();
+  render();
+}
+function netJoin(code, deck){
+  netLeave();
+  menu = {mode: 'onjoinwait', picks: [], code};
+  render();
+  netApi().then(api => {
+    if(!api){ netFail(); return; }
+    NET.role = 'guest'; NET.code = code; NET.deck = deck; NET.lastSeq = -1;
+    NET.room = api.join(code);
+    NET.room.on('net', m => netGuestMsg(m));
+    const hello = () => { if(!G || !G.online) netSend({k: 'hello', deck: NET.deck}); };
+    hello(); NET.timer = setInterval(hello, 1500);
+    render();
+  });
+}
+function netGuestMsg(m){
+  if(!m || m.from === NET.cid || m.k !== 'state' || m.to !== NET.cid || m.seq <= NET.lastSeq) return;
+  NET.lastSeq = m.seq;
+  netApply(m.snap);
+}
+function netIntent(ds){ netSend({k: 'intent', el: Object.assign({}, ds)}); }
+/* Host: send this device's view. The other player's hand and library are hidden. */
+function netSendState(){
+  if(NET.role !== 'host' || !NET.guestCid || !G || !G.online || !NET.room) return;
+  const snap = JSON.parse(JSON.stringify(G));
+  snap.human = 1;
+  snap.players[0].hand = snap.players[0].hand.map(c => ({id: c.id, hidden: true}));
+  snap.players[0].library = snap.players[0].library.map(c => ({id: c.id, hidden: true}));
+  NET.seq++;
+  NET.room.emit('net', {k: 'state', from: NET.cid, to: NET.guestCid, seq: NET.seq, snap});
+}
+/* Host: apply a tap from the guest, as if the guest had clicked it here */
+function applyRemote(ds){
+  if(!G || !G.online || !REMOTE_ACTS.includes(ds.act)) return;
+  if(ds.act !== 'rematch' && actorOf() !== 1) return;
+  G.human = 1;
+  try{ runAct({dataset: ds, disabled: false}, null); }
+  finally{ if(G) G.human = 0; }
+  render();
+}
+/* Guest: take the host's view. Keep this device's own banner state. */
+function netApply(snap){
+  clearInterval(NET.timer); NET.timer = null;
+  const banner = G ? G.bannerKey : null;
+  G = snap; G.human = 1; G.online = {seat: 1}; G.bannerKey = banner;
+  rehydrate(G);
+  menu = {mode: null, picks: []};
+  render();
+}
+/* Rebuild object links after a JSON copy: every card is one object again, so attack and block checks by identity still work */
+function rehydrate(root){
+  const map = new Map(), seen = new Set();
+  (function collect(v){
+    if(!v || typeof v !== 'object' || seen.has(v)) return;
+    seen.add(v);
+    if(typeof v.id === 'number' && 'name' in v && !map.has(v.id)) map.set(v.id, v);
+    Object.values(v).forEach(collect);
+  })(root);
+  const fixed = new Set();
+  (function fix(v){
+    if(!v || typeof v !== 'object' || fixed.has(v)) return;
+    fixed.add(v);
+    for(const k of Object.keys(v)){
+      const c = v[k];
+      if(c && typeof c === 'object' && typeof c.id === 'number' && map.has(c.id) && c !== map.get(c.id)){ v[k] = map.get(c.id); fix(v[k]); }
+      else fix(c);
+    }
+  })(root);
+  ALL.clear(); map.forEach((c, id) => ALL.set(id, c));
+  uid = Math.max(uid, ...map.keys()) + 1;
+}
+function netMenuHtml(){
+  const err = menu.err ? `<p class="netmsg">${menu.err}</p>` : '';
+  if(menu.mode === 'online') return `<div class="box"><h2>Play online</h2><p class="netnote">Each player uses their own device.</p>${err}` +
+    `<button class="menu-btn gold" data-act="onhost">Create a game<small>Get a code to share</small></button>` +
+    `<button class="menu-btn" data-act="onjoin">Join a game<small>Type the code your friend shows</small></button>` +
+    `<button class="menu-btn gfoot" data-act="menuback">Back</button></div>`;
+  if(menu.mode === 'onjoin') return `<div class="box"><h2>Join a game</h2>${err}<p class="netnote">Type the code your friend shows.</p>` +
+    `<input id="netcode" class="netcode" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE">` +
+    `<button class="menu-btn gold" data-act="netjoin">Continue</button>` +
+    `<button class="menu-btn gfoot" data-act="menuback">Back</button></div>`;
+  if(menu.mode === 'onhostwait') return `<div class="box"><h2>Your code</h2><div class="netcodebig">${menu.code}</div>` +
+    `<p class="netnote">Your friend opens the app, chooses Play online, then Join a game, and types this code. The game starts when they join.</p>` +
+    `<button class="menu-btn gfoot" data-act="menuback">Cancel</button></div>`;
+  return `<div class="box"><h2>Joining ${menu.code}…</h2><p class="netnote">Waiting for the host. Keep this screen open.</p>` +
+    `<button class="menu-btn gfoot" data-act="menuback">Cancel</button></div>`;
+}
 function deckCardsHtml(f){
   const name = FAC_NAME[f] || f, land = LAND[f];
   const row = (n, c) => `<div class="dlrow"><span class="dln">${n}</span><div class="dlmain"><span class="dlname">${c.name}</span>` +
@@ -2469,13 +2647,24 @@ function deckCardsHtml(f){
   const pool = POOL[f].map(c => row(c.legendary ? '1×' : '4×', c)).join('');
   const shared = NEUTRAL.map(c => row('1×', c)).join('');
   const total = POOL[f].reduce((n, c) => n + (c.legendary ? 1 : 4), 0) + NEUTRAL.length + 22;
-  return `<div class="box decklist"><h2>${name} cards</h2><p class="dlnote">${total} cards: ${total - NEUTRAL.length - 22} from ${name}, ${NEUTRAL.length} shared and 22 lands.</p>` +
+  return `<div class="box decklist"><div class="dlbar"><button class="dlback" data-act="menuback">‹ Back</button><h2>${name} cards</h2><span class="dlspacer"></span></div>` +
+    `<div class="dllist"><p class="dlnote">${total} cards: ${total - NEUTRAL.length - 22} from ${name}, ${NEUTRAL.length} shared and 22 lands.</p>` +
     `<div class="dlhead">${name}</div>${pool}` +
     `<div class="dlhead">Shared by every deck</div>${shared}` +
-    `<div class="dlhead">Lands</div><div class="dlrow"><span class="dln">22×</span><div class="dlmain"><span class="dlname">${land.name}</span></div><div class="dltxt">${land.text}</div></div>` +
-    `<button class="menu-btn gfoot" data-act="menuback">Back</button></div>`;
+    `<div class="dlhead">Lands</div><div class="dlrow"><span class="dln">22×</span><div class="dlmain"><span class="dlname">${land.name}</span></div><div class="dltxt">${land.text}</div></div></div></div>`;
 }
 function handleMenu(act, el){
+  if(act === 'fav'){ toggleFav(el.dataset.f); return; }
+  const BACK = {onhost: 'online', onjoin: 'online', onjoin2: 'online', onhostwait: 'online', onjoinwait: 'online', online: null};
+  if(act === 'menuback' && Object.prototype.hasOwnProperty.call(BACK, menu.mode)){ netLeave(); menu = {mode: BACK[menu.mode], picks: []}; return; }
+  if(act === 'menuonline'){ netLeave(); menu = {mode: 'online', picks: []}; return; }
+  if(act === 'onhost'){ menu = {mode: 'onhost', picks: []}; return; }
+  if(act === 'onjoin'){ menu = {mode: 'onjoin', picks: []}; return; }
+  if(act === 'netjoin'){
+    const code = ((document.querySelector('#netcode') || {}).value || '').trim().toUpperCase();
+    menu = code.length >= 4 ? {mode: 'onjoin2', picks: [], code} : {mode: 'onjoin', picks: [], err: 'Type the code your friend shows.'};
+    return;
+  }
   /* Card list opens from the deck picker and returns to it with the picks kept */
   if(act === 'viewdeck'){ menu = {mode: 'cards', picks: [], faction: el.dataset.f, prev: menu.mode, saved: menu.picks}; return; }
   if(act === 'menuback' && menu.mode === 'cards'){ menu = {mode: menu.prev, picks: menu.saved || []}; return; }
@@ -2494,6 +2683,8 @@ function handleMenu(act, el){
   else if(act === 'togglesound'){ settings.sound = !settings.sound; if(settings.sound) { unlockAudio(); sfx('chime'); } }
   else if(act === 'togglevib'){ settings.vib = !settings.vib; buzz(30); }
   else if(act === 'resume'){ loadGame(); }
+  else if(act === 'pickdeck' && menu.mode === 'onhost'){ netHost(el.dataset.f); }
+  else if(act === 'pickdeck' && menu.mode === 'onjoin2'){ netJoin(menu.code, el.dataset.f); }
   else if(act === 'pickdeck'){
     menu.picks.push(el.dataset.f);
     if(menu.mode === 'ai'){
@@ -2535,21 +2726,26 @@ document.addEventListener('click', e => {
   if(pressed){ pressed = false; return; }
   const el = e.target.closest('[data-act]');
   if(!el || el.disabled) return;
+  if(isGuest() && G && !LOCAL_ACTS.includes(el.dataset.act)){ netIntent(el.dataset); return; } // online guest: the host applies this tap
+  runAct(el, e);
+});
+const LOCAL_ACTS = ['log', 'closedetail', 'viewgrave', 'closegrave', 'kw', 'new'];
+function runAct(el, e){
   const act = el.dataset.act;
   clearTimeout(autoTimer); autoTimer = null;
 
   if(act === 'log'){ $('#logdrawer').classList.toggle('open'); return; }
   if(act === 'closedetail'){ detailCard = null; render(); return; }
-  if(['menuai', 'menuhot', 'menuback', 'viewdeck', 'pickdeck', 'menuguide', 'menusounds', 'soundcycle', 'soundplay', 'soundall', 'menuinstall', 'installnow', 'togglebanner', 'cycletheme', 'togglesound', 'togglevib', 'resume'].includes(act)){ handleMenu(act, el); render(); return; }
-  if(act === 'new'){ G = null; menu = {mode: null, picks: []}; viewGrave = null; render(); return; }
-  if(act === 'rematch' && G && G.over){ const v = G.vsAI, f = G.factions; viewGrave = null; startGame(v, 0, f); render(); return; }
+  if(['menuai', 'menuhot', 'menuonline', 'onhost', 'onjoin', 'netjoin', 'menuback', 'viewdeck', 'fav', 'pickdeck', 'menuguide', 'menusounds', 'soundcycle', 'soundplay', 'soundall', 'menuinstall', 'installnow', 'togglebanner', 'cycletheme', 'togglesound', 'togglevib', 'resume'].includes(act)){ handleMenu(act, el); render(); return; }
+  if(act === 'new'){ netLeave(); G = null; menu = {mode: null, picks: []}; viewGrave = null; render(); return; }
+  if(act === 'rematch' && G && G.over){ const v = G.vsAI, f = G.factions, onl = G.online; viewGrave = null; startGame(v, 0, f); if(onl) G.online = onl; render(); return; }
   if(act === 'viewgrave'){ viewGrave = +el.dataset.p; render(); return; }
   if(act === 'closegrave'){ viewGrave = null; render(); return; }
   const allowed = act === 'hand' || act === 'cancel' || act === 'letresolve' || act === 'mullstart' || act === 'keep' || act === 'mull' || act === 'kw' || (act === 'creature' && G.targeting);
   if(!G || (busy() && !allowed)) return;
 
   if(el.dataset.card){ const c = ALL.get(+el.dataset.card); if(c) preview = c; }
-  const kwEl = e.target.closest ? e.target.closest('[data-kw]') : null;
+  const kwEl = e && e.target && e.target.closest ? e.target.closest('[data-kw]') : null;
   const kwMsg = kwEl ? ABIL_LABEL[kwEl.dataset.kw] : null;
   G.msg = '';
   switch(act){
@@ -2582,7 +2778,7 @@ document.addEventListener('click', e => {
   }
   if(kwMsg){ G.msg = kwMsg; setTimeout(() => { if(G && G.msg === kwMsg){ G.msg = ''; render(); } }, 2200); }
   render();
-});
+}
 
 render();
 
