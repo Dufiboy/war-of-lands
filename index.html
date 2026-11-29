@@ -216,7 +216,7 @@ svg.i{display:block;flex:0 0 auto}
 @keyframes floatUp{to{transform:translate(-50%,-28px);opacity:0}}
 .gpile{position:relative;width:calc(var(--cw)*.5);height:calc(var(--cw)*.7);flex:0 0 auto;margin-left:6px;cursor:pointer}
 .dback.g{background:repeating-linear-gradient(135deg,#3b2f4f 0 9px,#271f35 9px 18px);border-color:#140f1d}
-.banner{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;background:#1b1409e6;color:var(--gold);padding:12px 24px;border-radius:14px;font-weight:800;font-size:20px;transition:opacity .25s,transform .25s;z-index:50;text-align:center;white-space:nowrap}
+.banner{position:fixed;left:50%;top:42%;box-sizing:border-box;max-width:88vw;max-height:80vh;overflow:auto;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;background:#1b1409e6;color:var(--gold);padding:12px 24px;border-radius:14px;font-weight:800;font-size:20px;transition:opacity .25s,transform .25s;z-index:50;text-align:center;white-space:normal}
 .banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .banner .bt{font-size:20px;font-weight:800}
 .banner .bs{font-size:14px;font-weight:600;color:#e9dcb8;margin-top:4px;white-space:normal;max-width:78vw}
@@ -610,13 +610,13 @@ const POOL = {
   mill: [
     {name:"Page Runner", art:"📜", cost:1, type:"creature", p:2, t:2, onEnter:{mill:1}, text:"When this creature enters, the opponent mills 1 card."},
     {name:"Tomb Scribe", art:"🖋️", cost:2, type:"creature", p:3, t:3, onEnter:{mill:2}, text:"When this creature enters, the opponent mills 2 cards."},
-    {name:"Dust Hound", art:"🐕", cost:2, type:"creature", p:4, t:2, haste:true, text:"Haste."},
+    {name:"Scroll Thief", art:"🦉", cost:2, type:"creature", p:2, t:3, onHit:{mill:3}, text:"Whenever this creature deals combat damage to a player, that player mills 3 cards."},
     {name:"Archive Warden", art:"📚", cost:3, type:"creature", p:3, t:5, defender:true, reach:true, text:"Defender, reach."},
     {name:"Quarry Mage", art:"🧙", cost:3, type:"creature", p:3, t:3, onEnter:{mill:3, draw:1}, text:"When this creature enters, the opponent mills 3 cards. Draw a card."},
     {name:"Hollow Reaper", art:"💀", cost:4, type:"creature", p:4, t:4, menace:true, text:"Menace."},
     {name:"Sealed Titan", art:"🗿", cost:4, type:"creature", p:4, t:5, trample:true, text:"Trample."},
-    {name:"Page Turn", art:"📖", cost:1, type:"spell", instant:true, effect:{mill:2, draw:1}, text:"Instant. The opponent mills 2 cards. Draw a card."},
-    {name:"Lord Quillon", art:"🕯️", cost:5, type:"creature", p:3, t:6, legendary:true, lord:{p:1,t:1}, text:"Legendary. Other creatures you control get +1/+1."}
+    {name:"Page Turn", art:"📖", cost:2, type:"spell", instant:true, effect:{mill:4, draw:1}, text:"Instant. The opponent mills 4 cards. Draw a card."},
+    {name:"Lord Quillon", art:"🕯️", cost:5, type:"creature", p:3, t:6, legendary:true, lord:{p:1,t:1}, onEnter:{mill:4}, ability:{cost:2, mill:1}, text:"Legendary. When this creature enters, the opponent mills 4 cards. Other creatures you control get +1/+1. {2}, Tap: the opponent mills 1 card."}
   ]
 };
 
@@ -884,7 +884,7 @@ Object.assign(ART, {
   "Dawn Herald":["face","angel","moon"], "Guardian Seraph":["face","angel","heart"], "Shieldbearer Angel":["face","angel","shield"],
   "Lightbringer":["face","angel","candle"], "Psalm Singer":["face","angel","hymn"], "Radiant Lancer":["face","angel","lance"],
   "Seraph of Dawn":["face","angel","sun"], "Holy Light":["spell","sunC"], "Archangel Veyra":["face","angel","crown"],
-  "Page Runner":["face","mill","scroll"], "Tomb Scribe":["face","mill","quill"], "Dust Hound":["hound"],
+  "Page Runner":["face","mill","scroll"], "Tomb Scribe":["face","mill","quill"], "Scroll Thief":["face","mill","scroll"],
   "Archive Warden":["face","mill","book"], "Quarry Mage":["face","mill","candle"], "Hollow Reaper":["face","mill","skull"],
   "Sealed Titan":["golem"], "Page Turn":["spell","bookC"], "Lord Quillon":["face","mill","crown"]
 });
@@ -1570,6 +1570,7 @@ function resolveCombat(){
       def.life -= a.p;
       log(`${a.name} hit for ${a.p}.`);
       if(a.p) fx(def, '-' + a.p);
+      if(a.onHit) applyEffect(a.onHit, me, def, a);
       if(a.p){ G.stats.byCard = G.stats.byCard || {}; G.stats.byCard[a.name] = (G.stats.byCard[a.name] || 0) + a.p; }
       if(a.lifelink && a.p){ me.life += a.p; fx(me, '+' + a.p); }
       return;
@@ -1976,6 +1977,7 @@ function useAbilityOn(src){
   else if(a.counter){ src.p += 1; src.t += 1; src.counters = (src.counters || 0) + 1; log(`${src.name} gets a +1/+1 counter.`); }
   else if(a.sac){ sacrificeOther(p, src); if(a.dmgPlayer) applyEffect({dmgPlayer: a.dmgPlayer}, p, opp(), src); }
   else if(a.dmgCreature){ G.targeting = {abilityOf: src, caster: G.active}; G.msg = ''; }
+  else if(a.mill){ applyEffect({mill: a.mill}, p, opp(), src); }
 }
 function useEquip(){
   if(G.over || G.phase !== 'main' || G.targeting || G.stack.length) return;
@@ -2810,6 +2812,11 @@ function warLogo(cls, idp){
   </svg>`;
 }
 
+/* Block and spell lines follow their cards when a row scrolls or the layout changes */
+let arrowRaf = 0;
+function queueArrows(){ if(arrowRaf) return; arrowRaf = requestAnimationFrame(() => { arrowRaf = 0; drawArrows(); }); }
+document.addEventListener('scroll', queueArrows, true);
+window.addEventListener('resize', queueArrows);
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if(menu.mode === 'install') render(); });
 window.addEventListener('appinstalled', () => { deferredInstall = null; if(menu.mode === 'install') render(); });
 
