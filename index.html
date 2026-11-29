@@ -432,6 +432,13 @@ html:not([data-theme=light]) .sbtn{background:#3a3024;color:#f4ead2}
   background:linear-gradient(115deg,transparent 38%,#e6dcff66 50%,transparent 62%) -150% 0/250% 100% no-repeat;mix-blend-mode:overlay;z-index:1}
 @media (prefers-reduced-motion: no-preference){.card.legendary::after{animation:foilSheen 3.6s ease-in-out infinite}}
 @keyframes foilSheen{0%{background-position:-150% 0}60%,100%{background-position:250% 0}}
+/* Detail view: one summary line, one card-text paragraph, then keywords listed once */
+.detail .dtype{font-size:13px;opacity:.8;letter-spacing:.01em}
+.detail .dtext{font-size:15px;line-height:1.45;margin:12px 0 4px;padding-bottom:12px;border-bottom:1px solid #d9c9a533}
+.detail .abhead{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:12px 0 6px}
+.detail .abrows{display:grid;gap:8px}
+.detail .abrow{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.35}
+.detail .abrow svg{flex:0 0 auto;margin-top:1px}
 </style>
 </head>
 <body>
@@ -674,11 +681,11 @@ function detailHtml(c){
   const land = c.type === 'land';
   const kind = land ? 'Land' : c.type === 'equipment' ? 'Equipment' : c.type === 'artifact' ? 'Artifact' : c.type === 'spell' ? ((c.effect && c.effect.aura) ? 'Aura' : 'Spell') : 'Creature';
   const cost = land ? '' : ` · Cost ${c.cost}`;
-  const pt = c.type === 'creature' ? `<div class="ipt">⚔️ ${c.p} &nbsp; ♥ ${c.t}</div>` : '';
-  const rows = abilityIcons(c).map(n => `<div class="abrow">${ico(n, 18)}<span>${ABIL_LABEL[n]}</span></div>`).join('');
+  const stats = c.type === 'creature' ? ` · Power ${c.p} · Toughness ${c.t}` : '';
+  const rows = abilityIcons(c).map(n => `<div class="abrow">${ico(n, 16)}<span>${ABIL_LABEL[n]}</span></div>`).join('');
   return `<div class="box detail"><div class="dbig ${c.faction}">${c.art}</div>` +
-    `<h2>${c.name}</h2><div class="dtype">${kind}${cost}</div>${pt}` +
-    `<p class="dtext">${c.text || 'Gives 1 Essence.'}</p>${rows ? `<div class="abrows">${rows}</div>` : ''}` +
+    `<h2>${c.name}</h2><div class="dtype">${kind}${cost}${stats}</div>` +
+    `<p class="dtext">${c.text || 'Gives 1 Essence.'}</p>${rows ? `<div class="abhead">Keywords</div><div class="abrows">${rows}</div>` : ''}` +
     `<button class="menu-btn gold" data-act="closedetail">Close</button></div>`;
 }
 
