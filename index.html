@@ -439,6 +439,20 @@ html:not([data-theme=light]) .sbtn{background:#3a3024;color:#f4ead2}
 .detail .abrows{display:grid;gap:8px}
 .detail .abrow{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.35}
 .detail .abrow svg{flex:0 0 auto;margin-top:1px}
+.detail .dstats{display:flex;align-items:center;gap:12px;margin-top:6px}
+.detail .dcost{width:26px;height:26px;border-radius:50%;background:#1b1409;color:var(--gold);border:2px solid var(--gold);display:grid;place-items:center;font-weight:800;font-size:13px}
+.detail .dstat{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:15px}
+.detail .dstat svg{width:18px;height:18px}
+.detail .mcost{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1b1409;color:#f5c75a;border:2px solid #f5c75a;font-weight:800;font-size:12px;vertical-align:middle;margin:0 2px;line-height:1}
+.detail .abline{display:block;margin-top:8px}
+/* Design A (Crest): cost top-left and strength/defense bottom-right, both on the art. Works in light and dark. */
+.detail .dbig{position:relative}
+.detail .dcost{position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:50%;background:#1b1409;color:#f5c75a;border:2px solid #f5c75a;display:grid;place-items:center;font-weight:800;font-size:13px;margin:0}
+.detail .dstats{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;margin:0}
+.detail .dstat{display:inline-flex;align-items:center;gap:4px;background:#15110bdd;color:#f5ead0;padding:3px 9px;border-radius:999px;font-weight:800;font-size:14px}
+.detail .dstat svg{width:16px;height:16px;color:#f5c75a}
+.detail .dtext{border-bottom:1px solid #8883}
+.detail .mcost{width:14px;height:14px;border-width:1.5px;font-size:9px;margin:0 1px}
 </style>
 </head>
 <body>
@@ -677,15 +691,25 @@ function abilHtml(c){
   if(!icons.length) return '';
   return `<div class="abil">${icons.map(n => `<span data-kw="${n}" title="${ABIL_LABEL[n]}">${ico(n, 14)}</span>`).join('')}</div>`;
 }
+/* Turn {3} in card text into a circled number, as MTG does for activation costs */
+function manaText(t){
+  const str = String(t), i = str.indexOf('{');
+  const fmt = x => x.replace(/\{(\d+)\}/g, '<span class="mcost">$1</span>');
+  /* Activated abilities (anything starting with a cost) go on their own line */
+  if(i <= 0) return fmt(str);
+  return `<span>${fmt(str.slice(0, i).trim())}</span><span class="abline">${fmt(str.slice(i))}</span>`;
+}
 function detailHtml(c){
   const land = c.type === 'land';
   const kind = land ? 'Land' : c.type === 'equipment' ? 'Equipment' : c.type === 'artifact' ? 'Artifact' : c.type === 'spell' ? ((c.effect && c.effect.aura) ? 'Aura' : 'Spell') : 'Creature';
   const cost = land ? '' : ` · Cost ${c.cost}`;
-  const stats = c.type === 'creature' ? ` · Power ${c.p} · Toughness ${c.t}` : '';
+  /* Same symbols as the card: gold cost circle, strength (crossed swords) and defense (shield) */
+  const costBadge = land ? '' : `<span class="dcost" title="Cost">${c.cost}</span>`;
+  const stats = c.type === 'creature' ? `<span class="dstat" title="Strength">${ico('attack', 18)}${c.p}</span><span class="dstat" title="Defense">${ico('shield', 18)}${c.t}</span>` : '';
   const rows = abilityIcons(c).map(n => `<div class="abrow">${ico(n, 16)}<span>${ABIL_LABEL[n]}</span></div>`).join('');
-  return `<div class="box detail"><div class="dbig ${c.faction}">${c.art}</div>` +
-    `<h2>${c.name}</h2><div class="dtype">${kind}${cost}${stats}</div>` +
-    `<p class="dtext">${c.text || 'Gives 1 Essence.'}</p>${rows ? `<div class="abhead">Keywords</div><div class="abrows">${rows}</div>` : ''}` +
+  return `<div class="box detail"><div class="dbig ${c.faction}">${c.art}${costBadge}${stats ? `<div class="dstats">${stats}</div>` : ''}</div>` +
+    `<h2>${c.name}</h2><div class="dtype">${kind}</div>` +
+    `<p class="dtext">${manaText(c.text || 'Gives 1 Essence.')}</p>${rows ? `<div class="abhead">Keywords</div><div class="abrows">${rows}</div>` : ''}` +
     `<button class="menu-btn gold" data-act="closedetail">Close</button></div>`;
 }
 
