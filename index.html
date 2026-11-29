@@ -463,30 +463,30 @@ html:not([data-theme=light]) .sbtn{background:#3a3024;color:#f4ead2}
 const POOL = {
   goblin: [
     {name:"Scrap Runner",   art:"🏃", cost:1, type:"creature", p:2, t:2, haste:true, menace:true, text:"Haste. Menace: needs two blockers."},
-    {name:"Brakka, Warlord", art:"👹", cost:5, type:"creature", p:4, t:4, haste:true, menace:true, legendary:true, lord:{p:1,t:0}, text:"Legendary. Haste, menace. Your other creatures get +1/+0."},
-    {name:"Fuse Bomber",    art:"💣", cost:2, type:"creature", p:2, t:2, onEnter:{dmgPlayer:2}, text:"When it arrives: deal 2 damage to the opponent."},
+    {name:"Brakka, Warlord", art:"👹", cost:5, type:"creature", p:4, t:4, haste:true, menace:true, legendary:true, lord:{p:1,t:0}, onEnter:{token:{name:"Goblin Token", p:1, t:1}}, text:"Legendary. Haste, menace. Your other creatures get +1/+0. When it arrives: create a 1/1 Goblin token."},
+    {name:"Fuse Bomber",    art:"💣", cost:2, type:"creature", p:2, t:2, onEnter:{dmgPlayer:2, token:{name:"Goblin Token", p:1, t:1}}, text:"When it arrives: deal 2 damage to the opponent and create a 1/1 Goblin token."},
     {name:"Smelter Brute",  art:"🔥", cost:3, type:"creature", p:4, t:3, poison:true, ability:{cost:3, dmgCreature:1}, text:"Deathtouch: any creature it damages in combat dies. {3}, tap: 1 damage to a creature."},
     {name:"Warchief Krazg", art:"👹", cost:4, type:"creature", p:4, t:4, haste:true, doubleStrike:true, text:"Haste. Double strike: deals damage in the first-strike step and again after."},
     {name:"Junk Golem",     art:"🤖", cost:4, type:"creature", p:5, t:5, trample:true, text:"Trample: damage beyond the blocker goes to the player."},
     {name:"Spark Flick",    art:"⚡", cost:1, type:"spell", instant:true, effect:{dmgCreature:2}, text:"Instant. Deal 2 damage to a creature."},
     {name:"Greedy Haul",    art:"💰", cost:2, type:"spell", effect:{draw:2}, text:"Draw 2 cards."},
-    {name:"Blast Crate",    art:"🧨", cost:3, type:"spell", effect:{dmgPlayer:3}, text:"Deal 3 damage to the opponent."}
+    {name:"Blast Crate",    art:"🧨", cost:2, type:"spell", effect:{dmgPlayer:3}, text:"Deal 3 damage to the opponent."}
   ],
   elf: [
     {name:"Sprout Seeker",       art:"🌱", cost:1, type:"creature", p:3, t:2, firstStrike:true, text:"First strike: deals damage before blockers strike back."},
-    {name:"Moonglade Druid",     art:"🌙", cost:2, type:"creature", p:2, t:4, ramp:1, ability:{cost:2, counter:true}, text:"Gives 1 extra Essence every turn. {2}, tap: +1/+1 counter on it."},
+    {name:"Moonglade Druid",     art:"🌙", cost:2, type:"creature", p:2, t:4, ramp:1, onEnter:{token:{name:"Elf Token", p:1, t:1}}, ability:{cost:2, counter:true}, text:"When it arrives: create a 1/1 Elf token. Gives 1 extra Essence every turn. {2}, tap: +1/+1 counter on it."},
     {name:"Thessaly, Grove Queen", art:"🌳", cost:5, type:"creature", p:3, t:5, vigilance:true, reach:true, hexproof:true, legendary:true, lord:{p:0,t:1}, text:"Legendary. Vigilance, reach, hexproof. Your other creatures get +0/+1."},
     {name:"Thornwatch Sentinel", art:"🛡️", cost:2, type:"creature", p:2, t:5, defender:true, reach:true, indestructible:true, ability:{cost:2, dmgCreature:1}, text:"Defender. Reach. Indestructible. {2}, tap: 1 damage to a creature."},
-    {name:"Vine Warden",         art:"🌿", cost:4, type:"creature", p:5, t:5, vigilance:true, text:"Vigilance: attacks without tapping. Sturdy vines."},
-    {name:"Oakheart Elder",      art:"🌳", cost:5, type:"creature", p:5, t:6, onEnter:{heal:4}, text:"When it arrives: gain 4 life."},
+    {name:"Vine Warden",         art:"🌿", cost:3, type:"creature", p:5, t:5, vigilance:true, text:"Vigilance: attacks without tapping. Sturdy vines."},
+    {name:"Oakheart Elder",      art:"🌳", cost:5, type:"creature", p:5, t:6, onEnter:{heal:5, token:{name:"Elf Token", p:1, t:1}}, text:"When it arrives: gain 5 life and create a 1/1 Elf token."},
     {name:"Healing Dew",         art:"💧", cost:2, type:"spell", instant:true, effect:{heal:4}, text:"Instant. Gain 4 life."},
     {name:"Thorn Snare",         art:"🥀", cost:2, type:"spell", instant:true, effect:{dmgCreature:4}, text:"Instant. Deal 4 damage to a creature."},
-    {name:"Pathfinder Song",     art:"🎶", cost:2, type:"spell", effect:{draw:1, heal:3}, text:"Draw a card and gain 3 life."}
+    {name:"Pathfinder Song",     art:"🎶", cost:2, type:"spell", effect:{draw:1, heal:4}, text:"Draw a card and gain 4 life."}
   ],
   zombie: [
-    {name:"Shambler",      art:"🧟", cost:1, type:"creature", p:2, t:2, lifelink:true, text:"Lifelink: gains life equal to the damage it deals."},
+    {name:"Shambler",      art:"🧟", cost:1, type:"creature", p:2, t:3, lifelink:true, text:"Lifelink: gains life equal to the damage it deals."},
     {name:"Morrigar, Bone Queen", art:"💀", cost:5, type:"creature", p:3, t:4, lifelink:true, legendary:true, lord:{p:1,t:1}, text:"Legendary. Lifelink. Your other creatures get +1/+1."},
-    {name:"Grave Digger",  art:"⛏️", cost:2, type:"creature", p:2, t:2, onEnter:{draw:1}, text:"When it arrives: draw a card."},
+    {name:"Grave Digger",  art:"⛏️", cost:2, type:"creature", p:2, t:3, onEnter:{draw:1}, text:"When it arrives: draw a card."},
     {name:"Plague Bat",    art:"🦇", cost:2, type:"creature", p:2, t:1, haste:true, vigilance:true, flying:true, text:"Haste. Flying. Vigilance: attacks without tapping."},
     {name:"Bog Walker",    art:"🌫️", cost:3, type:"creature", p:3, t:4, recover:true, text:"Recover: returns to hand once when it dies."},
     {name:"Ghoul Captain", art:"💀", cost:4, type:"creature", p:4, t:4, haste:true, firstStrike:true, text:"Haste. First strike: deals damage before blockers strike back."},
@@ -498,7 +498,7 @@ const POOL = {
     {name:"Squire",           art:"🛡️", cost:1, type:"creature", p:2, t:3, vigilance:true, text:"Vigilance: attacks without tapping, so it can still block."},
     {name:"Chapel Priest",    art:"⛪", cost:2, type:"creature", p:2, t:3, onEnter:{heal:2}, text:"When it arrives: gain 2 life."},
     {name:"Lancer",           art:"🏇", cost:3, type:"creature", p:3, t:3, firstStrike:true, text:"First strike: deals damage before blockers strike back."},
-    {name:"Royal Herald",     art:"📯", cost:3, type:"creature", p:2, t:3, onEnter:{draw:1}, text:"When it arrives: draw a card."},
+    {name:"Royal Herald",     art:"📯", cost:3, type:"creature", p:2, t:4, onEnter:{draw:1}, text:"When it arrives: draw a card."},
     {name:"Paladin",          art:"⚔️", cost:4, type:"creature", p:3, t:5, lifelink:true, text:"Lifelink: gains life equal to the damage it deals."},
     {name:"Sky Cavalry",      art:"🐎", cost:4, type:"creature", p:4, t:3, flying:true, text:"Flying: only flying or reach creatures can block it."},
     {name:"Charging Warhorse", art:"🐴", cost:5, type:"creature", p:5, t:4, haste:true, trample:true, text:"Haste. Trample: damage beyond the blocker goes to the player."},
@@ -507,8 +507,8 @@ const POOL = {
   ],
   dragon: [
     {name:"Ember Whelp",  art:"🔥", cost:1, type:"creature", p:2, t:2, haste:true, text:"Haste: can attack the turn it arrives."},
-    {name:"Flame Drake",  art:"🐲", cost:2, type:"creature", p:3, t:2, flying:true, text:"Flying: only flying or reach creatures can block it."},
-    {name:"Brood Mother", art:"🥚", cost:3, type:"creature", p:3, t:3, onEnter:{dmgPlayer:2}, text:"When it arrives: deal 2 damage to the opponent."},
+    {name:"Flame Drake",  art:"🐲", cost:2, type:"creature", p:3, t:3, flying:true, text:"Flying: only flying or reach creatures can block it."},
+    {name:"Brood Mother", art:"🥚", cost:3, type:"creature", p:3, t:4, onEnter:{dmgPlayer:2}, text:"When it arrives: deal 2 damage to the opponent."},
     {name:"Vorax, Ancient Wyrm", art:"🐉", cost:5, type:"creature", p:4, t:5, flying:true, legendary:true, lord:{p:1,t:0}, text:"Legendary. Flying. Your other creatures get +1/+0."},
     {name:"Cinder Wyrm",  art:"🌋", cost:4, type:"creature", p:4, t:4, haste:true, trample:true, text:"Haste. Trample: damage beyond the blocker goes to the player."},
     {name:"Hoard Dragon", art:"💎", cost:4, type:"creature", p:5, t:5, onEnter:{draw:1}, text:"When it arrives: draw a card."},
@@ -517,18 +517,18 @@ const POOL = {
     {name:"Dragonfire",   art:"🔥", cost:3, type:"spell", instant:true, effect:{dmgCreature:4}, text:"Instant. Deal 4 damage to a creature."}
   ],
   merfolk: [
-    {name:"Tide Runner",    art:"🐟", cost:1, type:"creature", p:2, t:2, firstStrike:true, ability:{cost:1, heal:1}, text:"First strike: deals damage before blockers strike back. {1}, tap: gain 1 life."},
+    {name:"Tide Runner",    art:"🐟", cost:1, type:"creature", p:2, t:3, firstStrike:true, ability:{cost:1, heal:1}, text:"First strike: deals damage before blockers strike back. {1}, tap: gain 1 life."},
     {name:"Lyra, Tidecaller", art:"🧜", cost:4, type:"creature", p:4, t:5, flying:true, legendary:true, lord:{p:0,t:1}, text:"Legendary. Flying. Your other creatures get +0/+1."},
-    {name:"Current Caller", art:"🌊", cost:2, type:"creature", p:3, t:2, flash:true, onEnter:{draw:1}, text:"Flash. When it arrives: draw a card."},
+    {name:"Current Caller", art:"🌊", cost:2, type:"creature", p:3, t:3, flash:true, onEnter:{draw:1}, text:"Flash. When it arrives: draw a card."},
     {name:"Riptide Eel",    art:"🐍", cost:3, type:"creature", p:3, t:3, menace:true, ability:{cost:2, dmgCreature:1}, text:"Menace: needs two blockers. {2}, tap: 1 damage to a creature."},
-    {name:"Kelp Serpent",   art:"🦑", cost:4, type:"creature", p:3, t:5, reach:true, ability:{cost:1, heal:1}, text:"Reach. {1}, tap: gain 1 life."},
+    {name:"Kelp Serpent",   art:"🦑", cost:4, type:"creature", p:4, t:5, reach:true, ability:{cost:1, heal:1}, text:"Reach. {1}, tap: gain 1 life."},
     {name:"Storm Whale",    art:"🐳", cost:5, type:"creature", p:4, t:6, trample:true, onEnter:{dmgPlayer:2}, text:"Trample. When it arrives: deal 2 damage to the opponent."},
     {name:"Pearl Matriarch", art:"🔱", cost:5, type:"creature", p:5, t:6, flying:true, lifelink:true, text:"Flying. Lifelink: gains life equal to the damage it deals."},
     {name:"Undertow",       art:"🌀", cost:2, type:"spell", instant:true, effect:{dmgCreature:3}, text:"Instant. Deal 3 damage to a creature."},
-    {name:"Tidal Surge",    art:"🌊", cost:3, type:"spell", effect:{dmgPlayer:4}, text:"Deal 4 damage to the opponent."}
+    {name:"Tidal Surge",    art:"🌊", cost:2, type:"spell", effect:{dmgPlayer:4}, text:"Deal 4 damage to the opponent."}
   ],
   angel: [
-    {name:"Dawn Herald", art:"🌅", cost:1, type:"creature", p:1, t:2, flying:true, text:"Flying."},
+    {name:"Dawn Herald", art:"🌅", cost:1, type:"creature", p:2, t:2, flying:true, text:"Flying."},
     {name:"Guardian Seraph", art:"👼", cost:2, type:"creature", p:2, t:2, flying:true, onEnter:{heal:2}, text:"Flying. When it arrives: gain 2 life."},
     {name:"Shieldbearer Angel", art:"🛡️", cost:3, type:"creature", p:2, t:4, vigilance:true, text:"Vigilance: attacks without tapping."},
     {name:"Lightbringer", art:"🔆", cost:3, type:"creature", p:3, t:2, flash:true, flying:true, text:"Flash. Flying."},
@@ -539,7 +539,7 @@ const POOL = {
     {name:"Archangel Veyra", art:"👑", cost:5, type:"creature", p:4, t:5, flying:true, legendary:true, lord:{p:1,t:0}, text:"Legendary. Flying. Your other creatures get +1/+0."}
   ],
   mill: [
-    {name:"Page Runner", art:"📜", cost:1, type:"creature", p:1, t:2, onEnter:{mill:1}, text:"When it arrives: mill 1."},
+    {name:"Page Runner", art:"📜", cost:1, type:"creature", p:2, t:2, onEnter:{mill:1}, text:"When it arrives: mill 1."},
     {name:"Tomb Scribe", art:"🖋️", cost:2, type:"creature", p:3, t:2, onEnter:{mill:2}, text:"When it arrives: mill 2."},
     {name:"Dust Hound", art:"🐕", cost:2, type:"creature", p:4, t:2, haste:true, text:"Haste."},
     {name:"Archive Warden", art:"📚", cost:3, type:"creature", p:3, t:5, defender:true, text:"Defender."},
@@ -547,7 +547,7 @@ const POOL = {
     {name:"Hollow Reaper", art:"💀", cost:4, type:"creature", p:5, t:4, menace:true, text:"Menace: needs two blockers."},
     {name:"Sealed Titan", art:"🗿", cost:4, type:"creature", p:5, t:6, trample:true, text:"Trample."},
     {name:"Page Turn", art:"📖", cost:1, type:"spell", instant:true, effect:{mill:2, draw:1}, text:"Instant. Mill 2, then draw a card."},
-    {name:"Lord Quillon", art:"🕯️", cost:5, type:"creature", p:3, t:6, legendary:true, lord:{p:0,t:1}, text:"Legendary. Your other creatures get +0/+1."}
+    {name:"Lord Quillon", art:"🕯️", cost:5, type:"creature", p:3, t:6, legendary:true, lord:{p:1,t:1}, text:"Legendary. Your other creatures get +1/+1."}
   ]
 };
 
@@ -683,6 +683,7 @@ function ico(name, size = 20, filled = false){
 
 /* Original goblin and elf artwork, drawn as SVG */
 const ART = {
+  "Goblin Token":["face","goblin"], "Elf Token":["face","elf"],
   "Scrap Runner":["face","goblin","sack"], "Tunnel Rat":["rat"], "Fuse Bomber":["face","goblin","bomb"],
   "Smelter Brute":["face","goblin","flame"], "Warchief Krazg":["face","goblin","crown"], "Junk Golem":["golem"],
   "Spark Flick":["spell","bolt"], "Greedy Haul":["spell","coins"], "Blast Crate":["spell","bomb"],
@@ -768,6 +769,47 @@ const BODY = {
   horse:`<ellipse cx="50" cy="60" rx="30" ry="16" fill="#8a5a33"/><path d="M68 52 L80 24 L88 30 L80 58Z" fill="#8a5a33"/><circle cx="84" cy="30" r="5" fill="#8a5a33"/><path d="M24 62 L20 88 M36 64 L34 88 M60 64 L62 88 M70 62 L74 88" stroke="#5a3a1f" stroke-width="4"/>`,
   dragon:`<path d="M42 52 L6 16 L12 34 L2 44 L14 48 L8 64 L32 58 Z" fill="#5a1d12" stroke="#3a120a" stroke-width="1.5"/><path d="M58 52 L94 16 L88 34 L98 44 L86 48 L92 64 L68 58 Z" fill="#5a1d12" stroke="#3a120a" stroke-width="1.5"/><path d="M30 66 Q12 84 6 70 Q2 62 12 64" stroke="#a83a26" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M4 66 l-4 -4 l4 -1 l4 3z" fill="#7a2a18"/><path d="M38 72 L34 88 L40 88 L44 74Z M60 72 L64 88 L58 88 L54 74Z" fill="#8a2a1a"/><ellipse cx="50" cy="62" rx="22" ry="14" fill="#b8402a"/><path d="M34 50 l3 -8 l3 8 M42 48 l3 -8 l3 8 M50 48 l3 -8 l3 8" fill="#7a2a18"/><path d="M60 52 Q66 44 68 36 L76 34 Q74 46 66 58Z" fill="#b8402a"/><ellipse cx="72" cy="38" rx="12" ry="9" fill="#c9503a"/><path d="M80 37 L94 41 L80 44Z" fill="#c9503a"/><circle cx="92" cy="37" r="1.5" fill="#3a120a"/><path d="M62 31 L57 19 L66 29Z M70 29 L71 17 L75 28Z" fill="#e8d9a0"/><circle cx="68" cy="36" r="2.8" fill="#ffe14d"/><circle cx="68.8" cy="36.4" r="1.2" fill="#111"/>`
 };
+/* Art for the Angel and Mill decks */
+Object.assign(FACE, {
+  angel: `<path d="M8 44 Q-2 22 16 14 Q12 32 30 42Z" fill="#fff8e1" stroke="#c9953a" stroke-width="2"/>` +
+         `<path d="M92 44 Q102 22 84 14 Q88 32 70 42Z" fill="#fff8e1" stroke="#c9953a" stroke-width="2"/>` +
+         `<ellipse cx="50" cy="18" rx="15" ry="5" fill="none" stroke="#f5c75a" stroke-width="3"/>` +
+         `<circle cx="50" cy="54" r="22" fill="#f6dcc0" stroke="#c9953a" stroke-width="1.5"/>` +
+         `<path d="M28 50 Q50 24 72 50 Q60 36 50 38 Q40 36 28 50Z" fill="#f2d27a"/>` +
+         `<circle cx="42" cy="56" r="2.5" fill="#3b4b6b"/><circle cx="58" cy="56" r="2.5" fill="#3b4b6b"/>` +
+         `<path d="M44 67 Q50 72 56 67" stroke="#8a4b3a" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+  mill: `<path d="M22 52 Q50 12 78 52 L84 88 L16 88Z" fill="#5b4a2e" stroke="#2f2414" stroke-width="2"/>` +
+        `<circle cx="50" cy="56" r="19" fill="#e8c9a0"/>` +
+        `<circle cx="42" cy="54" r="5.5" fill="none" stroke="#3b2a14" stroke-width="2"/><circle cx="58" cy="54" r="5.5" fill="none" stroke="#3b2a14" stroke-width="2"/>` +
+        `<path d="M47.5 54 H52.5" stroke="#3b2a14" stroke-width="2"/>` +
+        `<circle cx="42" cy="54" r="1.6" fill="#2b1d10"/><circle cx="58" cy="54" r="1.6" fill="#2b1d10"/>` +
+        `<path d="M44 68 Q50 72 56 68" stroke="#8a4b3a" stroke-width="2" fill="none" stroke-linecap="round"/>`
+});
+Object.assign(PROP, {
+  scroll: `<g transform="translate(70 70)"><rect x="-12" y="-10" width="24" height="18" fill="#f5e7c4" stroke="#8a6a3a" stroke-width="2"/><circle cx="-12" cy="-1" r="3.5" fill="#e6d29a" stroke="#8a6a3a"/><circle cx="12" cy="-1" r="3.5" fill="#e6d29a" stroke="#8a6a3a"/></g>`,
+  book: `<g transform="translate(70 70)"><rect x="-13" y="-10" width="26" height="20" rx="2" fill="#7a3b2a" stroke="#3a1a10" stroke-width="2"/><path d="M0 -10 V10" stroke="#e6d29a" stroke-width="2"/></g>`,
+  quill: `<path d="M64 88 L86 20" stroke="#efe6cc" stroke-width="4" stroke-linecap="round"/><path d="M80 18 Q98 12 92 34 Q82 36 80 18Z" fill="#f5f0e0" stroke="#8a6a3a" stroke-width="1.5"/>`,
+  candle: `<g transform="translate(72 74)"><rect x="-4" y="-6" width="8" height="22" fill="#f5e7c4" stroke="#8a6a3a"/><path d="M0 -20 q-6 10 0 14 q6 -4 0 -14z" fill="#ffb347"/></g>`,
+  sun: `<circle cx="74" cy="28" r="11" fill="#ffd54a" stroke="#c9953a" stroke-width="1.5"/><path d="M74 6 V12 M74 44 V50 M52 28 H58 M90 28 H96 M58 12 L62 16 M86 44 L90 40 M90 12 L86 16 M58 44 L62 40" stroke="#ffd54a" stroke-width="3" stroke-linecap="round"/>`,
+  skull: `<g transform="translate(70 66)"><path d="M-12 -4 Q-12 -16 0 -16 Q12 -16 12 -4 Q12 4 8 6 V10 H-8 V6 Q-12 4 -12 -4Z" fill="#efe6cc" stroke="#4a3f2a" stroke-width="2"/><circle cx="-5" cy="-4" r="3" fill="#2a2415"/><circle cx="5" cy="-4" r="3" fill="#2a2415"/></g>`
+});
+Object.assign(PROP, {
+  heart: `<path d="M76 18 C70 8 56 12 58 24 C60 34 72 40 76 46 C80 40 92 34 94 24 C96 12 82 8 76 18Z" fill="#e5484d" stroke="#8a1f24" stroke-width="2"/>`,
+  hymn: `<g fill="#3b4b6b" stroke="#1d2638" stroke-width="1.2"><ellipse cx="80" cy="78" rx="5" ry="4" transform="rotate(-20 80 78)"/><path d="M84.5 77 V56 L92 58 V79" fill="none" stroke="#3b4b6b" stroke-width="2"/><ellipse cx="92" cy="80" rx="5" ry="4" transform="rotate(-20 92 80)"/></g>`,
+  sunC: `<circle cx="50" cy="50" r="18" fill="#ffd54a" stroke="#c9953a" stroke-width="2"/><path d="M50 18 V26 M50 74 V82 M18 50 H26 M74 50 H82 M28 28 L34 34 M72 72 L66 66 M72 28 L66 34 M28 72 L34 66" stroke="#ffd54a" stroke-width="5" stroke-linecap="round"/>`,
+  bookC: `<rect x="30" y="34" width="40" height="32" rx="3" fill="#7a3b2a" stroke="#3a1a10" stroke-width="2.5"/><path d="M50 34 V66" stroke="#e6d29a" stroke-width="3"/><path d="M36 40 H46 M36 46 H46 M54 40 H64 M54 46 H64" stroke="#e6d29a" stroke-width="1.5" opacity=".7"/>`
+});
+Object.assign(BODY, {
+  hound: `<ellipse cx="46" cy="60" rx="28" ry="14" fill="#4a3c2c"/><path d="M68 52 L80 36 L86 44 L78 60Z" fill="#4a3c2c"/><circle cx="84" cy="40" r="7" fill="#4a3c2c"/><path d="M24 66 L20 88 M36 68 L34 90 M56 68 L58 90 M66 66 L70 88" stroke="#2f261b" stroke-width="5" stroke-linecap="round"/><path d="M14 56 Q4 44 10 36" stroke="#4a3c2c" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="88" cy="38" r="1.8" fill="#ffe14d"/>`
+});
+Object.assign(ART, {
+  "Dawn Herald":["face","angel","moon"], "Guardian Seraph":["face","angel","heart"], "Shieldbearer Angel":["face","angel","shield"],
+  "Lightbringer":["face","angel","candle"], "Psalm Singer":["face","angel","hymn"], "Radiant Lancer":["face","angel","lance"],
+  "Seraph of Dawn":["face","angel","sun"], "Holy Light":["spell","sunC"], "Archangel Veyra":["face","angel","crown"],
+  "Page Runner":["face","mill","scroll"], "Tomb Scribe":["face","mill","quill"], "Dust Hound":["hound"],
+  "Archive Warden":["face","mill","book"], "Quarry Mage":["face","mill","candle"], "Hollow Reaper":["face","mill","skull"],
+  "Sealed Titan":["golem"], "Page Turn":["spell","bookC"], "Lord Quillon":["face","mill","crown"]
+});
 function artBody(name){
   const k = ART[name] || [];
   switch(k[0]){
@@ -775,6 +817,7 @@ function artBody(name){
     case 'spell': return `<circle cx="50" cy="50" r="40" fill="none" stroke="#f5c75a" stroke-width="2" stroke-dasharray="4 4"/>` +
                          `<g transform="translate(14 14) scale(.72)">${PROP[k[1]]}</g>`;
     case 'rat': return BODY.rat;
+    case 'hound': return BODY.hound;
     case 'stag': return BODY.stag;
     case 'golem': return BODY.golem;
     case 'ent': return BODY.ent;
@@ -1037,6 +1080,13 @@ function applyEffect(eff, p, o, src){
   if(eff.draw) for(let i = 0; i < eff.draw; i++) drawCard(p);
   if(eff.heal){ p.life += eff.heal; fx(p, '+' + eff.heal); }
   if(eff.dmgPlayer){ o.life -= eff.dmgPlayer; fx(o, '-' + eff.dmgPlayer); }
+  if(eff.token){
+    for(let i = 0; i < (eff.token.n || 1); i++){
+      const tk = mk({name: eff.token.name, art: '', type: 'creature', p: eff.token.p, t: eff.token.t, token: true}, p.faction);
+      tk.sick = true; p.field.push(tk);
+    }
+    applyLords(); log(`${p.name} gets a ${eff.token.name}.`);
+  }
   if(eff.mill){ const n = Math.min(eff.mill, o.library.length); for(let i = 0; i < n; i++) o.grave.push(o.library.pop()); if(n) log(`${o.name} milled ${n} card${n > 1 ? 's' : ''}.`); }
 }
 
@@ -1068,12 +1118,12 @@ function cleanup(){
       const g = {card: c, owner: G.players.indexOf(p)};
       GHOSTS.push(g);
       setTimeout(() => { const k = GHOSTS.indexOf(g); if(k >= 0) GHOSTS.splice(k, 1); if(G) render(); }, 650);
-      if(c.recover && !c.recovered){
+      if(c.recover && !c.recovered && !c.token){
         c.recovered = true; c.dmg = 0; c.tapped = false; c.sick = false;
         c.p = c.basep; c.t = c.baset; c.tmpP = 0; c.lordP = 0; c.lordT = 0; c.counters = 0;
         p.hand.push(c); log(`${c.name} returns to hand.`);
       } else {
-        p.grave.push(c); log(`${c.name} dies.`); sfx('death'); shake(3);
+        if(!c.token) p.grave.push(c); log(`${c.name} dies.`); sfx('death'); shake(3);
       }
     });
   });
