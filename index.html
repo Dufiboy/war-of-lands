@@ -79,8 +79,8 @@ svg.i{display:block;flex:0 0 auto}
 .card.land .art{background:radial-gradient(#b8a777,#4a3d27)}
 .card .tline{font-size:calc(var(--cw)*.105);font-weight:800;text-transform:uppercase;letter-spacing:.05em;text-align:center;color:#2b2216;background:#0000001f;border-radius:4px;margin-top:3px;padding:1px 0;white-space:nowrap}
 .card.mini .tline{display:none}
-.card.legendary{box-shadow:0 0 0 2px #f5c75a,0 0 10px #f5c75a88}
-.card.legendary .tline{background:#f5c75a;color:#2b2216}
+.card.legendary{box-shadow:none}
+.card.legendary .tline{background:#7c5bb5;color:#fff}
 .card.legendary .tline{letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
 .lane:has(> :nth-child(6)){--cw:calc(clamp(50px,7.4vh,92px)*.85)}
 .card.lunge-up{animation:lungeUp .55s ease-out}
@@ -397,7 +397,7 @@ html[data-theme=light] #taunt{background:#fffaf0ee;color:#2a1f0e}
 .lastcard{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#c0392b;color:#fff;font-size:11px;font-weight:800;letter-spacing:.04em;vertical-align:middle}
 @media (prefers-reduced-motion: no-preference){.lastcard{animation:lastPulse 1.2s ease-in-out infinite}}
 @keyframes lastPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-.legflash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 55%,#f5c75a77,transparent 62%);opacity:0;animation:legfade .8s ease-out forwards;z-index:15}
+.legflash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 55%,#7c5bb577,transparent 62%);opacity:0;animation:legfade .8s ease-out forwards;z-index:15}
 @keyframes legfade{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 .confetti{position:fixed;left:0;top:0;width:8px;height:12px;border-radius:2px;pointer-events:none;z-index:30}
 
@@ -427,6 +427,11 @@ html:not([data-theme=light]) .sbtn{background:#3a3024;color:#f4ead2}
 .card.mill{background:linear-gradient(#eee8d8,#d6cbb0);border-color:#7a5a2c}
 .card.mill .art{background:radial-gradient(#e7dfcc,#7a5a2c)}
 .inspect .ibig.mill,.dbig.mill{background:radial-gradient(#e7dfcc,#7a5a2c)}
+/* Foil sheen on legendary cards, so they read as a rarer frame */
+.card.legendary::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,transparent 38%,#e6dcff66 50%,transparent 62%) -150% 0/250% 100% no-repeat;mix-blend-mode:overlay;z-index:1}
+@media (prefers-reduced-motion: no-preference){.card.legendary::after{animation:foilSheen 3.6s ease-in-out infinite}}
+@keyframes foilSheen{0%{background-position:-150% 0}60%,100%{background-position:250% 0}}
 </style>
 </head>
 <body>
@@ -465,39 +470,39 @@ const POOL = {
     {name:"Scrap Runner",   art:"🏃", cost:1, type:"creature", p:2, t:2, haste:true, menace:true, text:"Haste. Menace: needs two blockers."},
     {name:"Brakka, Warlord", art:"👹", cost:5, type:"creature", p:4, t:4, haste:true, menace:true, legendary:true, lord:{p:1,t:0}, onEnter:{token:{name:"Goblin Token", p:1, t:1}}, text:"Legendary. Haste, menace. Your other creatures get +1/+0. When it arrives: create a 1/1 Goblin token."},
     {name:"Fuse Bomber",    art:"💣", cost:2, type:"creature", p:2, t:2, onEnter:{dmgPlayer:2, token:{name:"Goblin Token", p:1, t:1}}, text:"When it arrives: deal 2 damage to the opponent and create a 1/1 Goblin token."},
-    {name:"Smelter Brute",  art:"🔥", cost:3, type:"creature", p:4, t:3, poison:true, ability:{cost:3, dmgCreature:1}, text:"Deathtouch: any creature it damages in combat dies. {3}, tap: 1 damage to a creature."},
+    {name:"Smelter Brute",  art:"🔥", cost:3, type:"creature", p:3, t:3, poison:true, ability:{cost:3, dmgCreature:1}, text:"Deathtouch: any creature it damages in combat dies. {3}, tap: 1 damage to a creature."},
     {name:"Warchief Krazg", art:"👹", cost:4, type:"creature", p:4, t:4, haste:true, doubleStrike:true, text:"Haste. Double strike: deals damage in the first-strike step and again after."},
-    {name:"Junk Golem",     art:"🤖", cost:4, type:"creature", p:5, t:5, trample:true, text:"Trample: damage beyond the blocker goes to the player."},
+    {name:"Junk Golem",     art:"🤖", cost:4, type:"creature", p:4, t:4, trample:true, text:"Trample: damage beyond the blocker goes to the player."},
     {name:"Spark Flick",    art:"⚡", cost:1, type:"spell", instant:true, effect:{dmgCreature:2}, text:"Instant. Deal 2 damage to a creature."},
     {name:"Greedy Haul",    art:"💰", cost:2, type:"spell", effect:{draw:2}, text:"Draw 2 cards."},
     {name:"Blast Crate",    art:"🧨", cost:2, type:"spell", effect:{dmgPlayer:3}, text:"Deal 3 damage to the opponent."}
   ],
   elf: [
-    {name:"Sprout Seeker",       art:"🌱", cost:1, type:"creature", p:3, t:2, firstStrike:true, text:"First strike: deals damage before blockers strike back."},
+    {name:"Sprout Seeker",       art:"🌱", cost:1, type:"creature", p:2, t:1, firstStrike:true, text:"First strike: deals damage before blockers strike back."},
     {name:"Moonglade Druid",     art:"🌙", cost:2, type:"creature", p:2, t:4, ramp:1, onEnter:{token:{name:"Elf Token", p:1, t:1}}, ability:{cost:2, counter:true}, text:"When it arrives: create a 1/1 Elf token. Gives 1 extra Essence every turn. {2}, tap: +1/+1 counter on it."},
     {name:"Thessaly, Grove Queen", art:"🌳", cost:5, type:"creature", p:3, t:5, vigilance:true, reach:true, hexproof:true, legendary:true, lord:{p:0,t:1}, text:"Legendary. Vigilance, reach, hexproof. Your other creatures get +0/+1."},
     {name:"Thornwatch Sentinel", art:"🛡️", cost:2, type:"creature", p:2, t:5, defender:true, reach:true, indestructible:true, ability:{cost:2, dmgCreature:1}, text:"Defender. Reach. Indestructible. {2}, tap: 1 damage to a creature."},
-    {name:"Vine Warden",         art:"🌿", cost:3, type:"creature", p:5, t:5, vigilance:true, text:"Vigilance: attacks without tapping. Sturdy vines."},
+    {name:"Vine Warden",         art:"🌿", cost:4, type:"creature", p:5, t:5, vigilance:true, text:"Vigilance: attacks without tapping. Sturdy vines."},
     {name:"Oakheart Elder",      art:"🌳", cost:5, type:"creature", p:5, t:6, onEnter:{heal:5, token:{name:"Elf Token", p:1, t:1}}, text:"When it arrives: gain 5 life and create a 1/1 Elf token."},
     {name:"Healing Dew",         art:"💧", cost:2, type:"spell", instant:true, effect:{heal:4}, text:"Instant. Gain 4 life."},
     {name:"Thorn Snare",         art:"🥀", cost:2, type:"spell", instant:true, effect:{dmgCreature:4}, text:"Instant. Deal 4 damage to a creature."},
     {name:"Pathfinder Song",     art:"🎶", cost:2, type:"spell", effect:{draw:1, heal:4}, text:"Draw a card and gain 4 life."}
   ],
   zombie: [
-    {name:"Shambler",      art:"🧟", cost:1, type:"creature", p:2, t:3, lifelink:true, text:"Lifelink: gains life equal to the damage it deals."},
+    {name:"Shambler",      art:"🧟", cost:1, type:"creature", p:2, t:2, lifelink:true, text:"Lifelink: gains life equal to the damage it deals."},
     {name:"Morrigar, Bone Queen", art:"💀", cost:5, type:"creature", p:3, t:4, lifelink:true, legendary:true, lord:{p:1,t:1}, text:"Legendary. Lifelink. Your other creatures get +1/+1."},
-    {name:"Grave Digger",  art:"⛏️", cost:2, type:"creature", p:2, t:3, onEnter:{draw:1}, text:"When it arrives: draw a card."},
+    {name:"Grave Digger",  art:"⛏️", cost:2, type:"creature", p:2, t:3, onEnter:{draw:1}, ability:{cost:2, sac:true, dmgPlayer:2}, text:"When it arrives: draw a card. {2}, tap, sacrifice another creature: deal 2 damage to the opponent."},
     {name:"Plague Bat",    art:"🦇", cost:2, type:"creature", p:2, t:1, haste:true, vigilance:true, flying:true, text:"Haste. Flying. Vigilance: attacks without tapping."},
     {name:"Bog Walker",    art:"🌫️", cost:3, type:"creature", p:3, t:4, recover:true, text:"Recover: returns to hand once when it dies."},
     {name:"Ghoul Captain", art:"💀", cost:4, type:"creature", p:4, t:4, haste:true, firstStrike:true, text:"Haste. First strike: deals damage before blockers strike back."},
     {name:"Bone Colossus", art:"🦴", cost:5, type:"creature", p:5, t:5, recover:true, trample:true, text:"Trample. Recover: returns to hand once when it dies."},
-    {name:"Grave Chill",   art:"❄️", cost:2, type:"spell", instant:true, effect:{dmgCreature:2}, text:"Instant. Deal 2 damage to a creature."},
+    {name:"Grave Chill",   art:"❄️", cost:2, type:"spell", instant:true, effect:{dmgCreature:3}, text:"Instant. Deal 3 damage to a creature."},
     {name:"Drain Touch",   art:"🩸", cost:3, type:"spell", effect:{dmgPlayer:2, heal:2}, text:"Deal 2 damage to the opponent and gain 2 life."}
   ],
   knight: [
-    {name:"Squire",           art:"🛡️", cost:1, type:"creature", p:2, t:3, vigilance:true, text:"Vigilance: attacks without tapping, so it can still block."},
+    {name:"Squire",           art:"🛡️", cost:1, type:"creature", p:2, t:2, vigilance:true, text:"Vigilance: attacks without tapping, so it can still block."},
     {name:"Chapel Priest",    art:"⛪", cost:2, type:"creature", p:2, t:3, onEnter:{heal:2}, text:"When it arrives: gain 2 life."},
-    {name:"Lancer",           art:"🏇", cost:3, type:"creature", p:3, t:3, firstStrike:true, text:"First strike: deals damage before blockers strike back."},
+    {name:"Lancer",           art:"🏇", cost:3, type:"creature", p:3, t:3, firstStrike:true, reach:true, text:"First strike. Reach: can block flyers."},
     {name:"Royal Herald",     art:"📯", cost:3, type:"creature", p:2, t:4, onEnter:{draw:1}, text:"When it arrives: draw a card."},
     {name:"Paladin",          art:"⚔️", cost:4, type:"creature", p:3, t:5, lifelink:true, text:"Lifelink: gains life equal to the damage it deals."},
     {name:"Sky Cavalry",      art:"🐎", cost:4, type:"creature", p:4, t:3, flying:true, text:"Flying: only flying or reach creatures can block it."},
@@ -517,7 +522,7 @@ const POOL = {
     {name:"Dragonfire",   art:"🔥", cost:3, type:"spell", instant:true, effect:{dmgCreature:4}, text:"Instant. Deal 4 damage to a creature."}
   ],
   merfolk: [
-    {name:"Tide Runner",    art:"🐟", cost:1, type:"creature", p:2, t:3, firstStrike:true, ability:{cost:1, heal:1}, text:"First strike: deals damage before blockers strike back. {1}, tap: gain 1 life."},
+    {name:"Tide Runner",    art:"🐟", cost:1, type:"creature", p:2, t:2, firstStrike:true, ability:{cost:1, heal:1}, text:"First strike: deals damage before blockers strike back. {1}, tap: gain 1 life."},
     {name:"Lyra, Tidecaller", art:"🧜", cost:4, type:"creature", p:4, t:5, flying:true, legendary:true, lord:{p:0,t:1}, text:"Legendary. Flying. Your other creatures get +0/+1."},
     {name:"Current Caller", art:"🌊", cost:2, type:"creature", p:3, t:3, flash:true, onEnter:{draw:1}, text:"Flash. When it arrives: draw a card."},
     {name:"Riptide Eel",    art:"🐍", cost:3, type:"creature", p:3, t:3, menace:true, ability:{cost:2, dmgCreature:1}, text:"Menace: needs two blockers. {2}, tap: 1 damage to a creature."},
@@ -528,24 +533,24 @@ const POOL = {
     {name:"Tidal Surge",    art:"🌊", cost:2, type:"spell", effect:{dmgPlayer:4}, text:"Deal 4 damage to the opponent."}
   ],
   angel: [
-    {name:"Dawn Herald", art:"🌅", cost:1, type:"creature", p:2, t:2, flying:true, text:"Flying."},
+    {name:"Dawn Herald", art:"🌅", cost:1, type:"creature", p:1, t:2, flying:true, text:"Flying."},
     {name:"Guardian Seraph", art:"👼", cost:2, type:"creature", p:2, t:2, flying:true, onEnter:{heal:2}, text:"Flying. When it arrives: gain 2 life."},
-    {name:"Shieldbearer Angel", art:"🛡️", cost:3, type:"creature", p:2, t:4, vigilance:true, text:"Vigilance: attacks without tapping."},
+    {name:"Shieldbearer Angel", art:"🛡️", cost:3, type:"creature", p:3, t:4, vigilance:true, text:"Vigilance: attacks without tapping."},
     {name:"Lightbringer", art:"🔆", cost:3, type:"creature", p:3, t:2, flash:true, flying:true, text:"Flash. Flying."},
     {name:"Psalm Singer", art:"🎵", cost:3, type:"creature", p:2, t:3, ability:{cost:1, heal:1}, text:"{1}, tap: gain 1 life."},
     {name:"Radiant Lancer", art:"🏇", cost:4, type:"creature", p:4, t:3, firstStrike:true, text:"First strike: deals damage before blockers strike back."},
-    {name:"Seraph of Dawn", art:"✨", cost:4, type:"creature", p:3, t:4, flying:true, lifelink:true, text:"Flying. Lifelink: gains life equal to the damage it deals."},
+    {name:"Seraph of Dawn", art:"✨", cost:4, type:"creature", p:3, t:5, flying:true, lifelink:true, text:"Flying. Lifelink: gains life equal to the damage it deals."},
     {name:"Holy Light", art:"☀️", cost:2, type:"spell", instant:true, effect:{dmgCreature:3}, text:"Instant. Deal 3 damage to a creature."},
     {name:"Archangel Veyra", art:"👑", cost:5, type:"creature", p:4, t:5, flying:true, legendary:true, lord:{p:1,t:0}, text:"Legendary. Flying. Your other creatures get +1/+0."}
   ],
   mill: [
     {name:"Page Runner", art:"📜", cost:1, type:"creature", p:2, t:2, onEnter:{mill:1}, text:"When it arrives: mill 1."},
-    {name:"Tomb Scribe", art:"🖋️", cost:2, type:"creature", p:3, t:2, onEnter:{mill:2}, text:"When it arrives: mill 2."},
+    {name:"Tomb Scribe", art:"🖋️", cost:2, type:"creature", p:3, t:3, onEnter:{mill:2}, text:"When it arrives: mill 2."},
     {name:"Dust Hound", art:"🐕", cost:2, type:"creature", p:4, t:2, haste:true, text:"Haste."},
-    {name:"Archive Warden", art:"📚", cost:3, type:"creature", p:3, t:5, defender:true, text:"Defender."},
+    {name:"Archive Warden", art:"📚", cost:3, type:"creature", p:3, t:5, defender:true, reach:true, text:"Defender. Reach."},
     {name:"Quarry Mage", art:"🧙", cost:3, type:"creature", p:3, t:3, onEnter:{mill:3, draw:1}, text:"When it arrives: mill 3, then draw a card."},
-    {name:"Hollow Reaper", art:"💀", cost:4, type:"creature", p:5, t:4, menace:true, text:"Menace: needs two blockers."},
-    {name:"Sealed Titan", art:"🗿", cost:4, type:"creature", p:5, t:6, trample:true, text:"Trample."},
+    {name:"Hollow Reaper", art:"💀", cost:4, type:"creature", p:4, t:4, menace:true, text:"Menace: needs two blockers."},
+    {name:"Sealed Titan", art:"🗿", cost:4, type:"creature", p:4, t:5, trample:true, text:"Trample."},
     {name:"Page Turn", art:"📖", cost:1, type:"spell", instant:true, effect:{mill:2, draw:1}, text:"Instant. Mill 2, then draw a card."},
     {name:"Lord Quillon", art:"🕯️", cost:5, type:"creature", p:3, t:6, legendary:true, lord:{p:1,t:1}, text:"Legendary. Your other creatures get +1/+1."}
   ]
@@ -1574,6 +1579,7 @@ function shake(px){
 
 /* A brief gold flash when a legend arrives */
 function legendFlash(){
+  buzz([40, 60, 40]);
   if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const d = document.createElement('div');
   d.className = 'legflash';
@@ -1777,12 +1783,13 @@ function aiMain(){
     return;
   }
   // Computer uses a ready creature ability: heal when low, grow with counters, or ping a creature
-  const ab = usableAbilities().find(c => c.ability.counter || (c.ability.heal && p.life <= 12) || (c.ability.dmgCreature && aiTarget(c.ability.dmgCreature)));
+  const ab = usableAbilities().find(c => c.ability.counter || (c.ability.heal && p.life <= 12) || (c.ability.dmgCreature && aiTarget(c.ability.dmgCreature)) || (c.ability.sac && opp().life <= c.ability.dmgPlayer));
   if(ab){
     const a = ab.ability;
     p.spent += a.cost; ab.tapped = true; sfx('tick');
     if(a.heal){ p.life += a.heal; fx(p, '+' + a.heal); log(`${ab.name} gained ${a.heal} life.`); }
     else if(a.counter){ ab.p += 1; ab.t += 1; ab.counters = (ab.counters || 0) + 1; log(`${ab.name} gets a +1/+1 counter.`); }
+    else if(a.sac){ sacrificeOther(p, ab); if(a.dmgPlayer) applyEffect({dmgPlayer: a.dmgPlayer}, p, opp(), ab); }
     else if(a.dmgCreature){ G.targeting = {abilityOf: ab, caster: G.active}; resolveTarget(aiTarget(a.dmgCreature)); }
     schedule(aiMain, 700);
     return;
@@ -1837,7 +1844,7 @@ function aiEnd(){
 
 function usableAbilities(){
   const p = cur();
-  return p.field.filter(c => c.ability && !c.tapped && !c.sick && c.ability.cost <= avail(p));
+  return p.field.filter(c => c.ability && !c.tapped && !c.sick && c.ability.cost <= avail(p) && (!c.ability.sac || p.field.some(x => x !== c && x.type === 'creature')));
 }
 function equipHost(){ return cur().field.find(c => (c.attached || []).some(a => a.equip)); }
 /* Equip only makes sense when there is equipment to move, the Essence to pay, and another creature to move it to */
@@ -1845,14 +1852,35 @@ function equipReady(){
   const host = equipHost();
   return !!host && avail(cur()) >= 1 && cur().field.some(c => c !== host && c.type === 'creature');
 }
+/* Sacrifice another creature: it goes to the graveyard (Recover does not trigger). The weakest other creature is chosen. */
+function sacrificeOther(p, src){
+  const victims = p.field.filter(x => x !== src && x.type === 'creature');
+  if(!victims.length) return null;
+  const v = victims.reduce((a, b) => (b.t < a.t ? b : a));
+  p.field = p.field.filter(x => x !== v);
+  if(!v.token) p.grave.push(v);
+  G.attackers = G.attackers.filter(c => c !== v);
+  G.blocks = G.blocks.filter(b => b.attacker !== v && b.blocker !== v);
+  applyLords(); log(`${p.name} sacrifices ${v.name}.`); sfx('death');
+  return v;
+}
 function useAbility(){
   if(G.over || G.phase !== 'main' || G.targeting || G.stack.length) return;
-  const src = usableAbilities()[0];
-  if(!src){ G.msg = 'No ability can be used right now.'; return; }
+  const list = usableAbilities();
+  if(!list.length){ G.msg = 'No ability can be used right now.'; return; }
+  /* More than one creature can use an ability: ask the player to tap the one they mean */
+  if(list.length > 1){ G.abilityPick = true; G.msg = 'Tap the creature whose ability you want to use'; return; }
+  useAbilityOn(list[0]);
+}
+function useAbilityOn(src){
+  if(G.over || G.phase !== 'main' || G.targeting || G.stack.length) return;
+  if(!usableAbilities().includes(src)){ G.msg = 'That creature cannot use its ability right now.'; return; }
+  G.abilityPick = false;
   const a = src.ability, p = cur();
   p.spent += a.cost; src.tapped = true; sfx('tick');
   if(a.heal){ p.life += a.heal; fx(p, '+' + a.heal); log(`${src.name} gained ${a.heal} life.`); }
   else if(a.counter){ src.p += 1; src.t += 1; src.counters = (src.counters || 0) + 1; log(`${src.name} gets a +1/+1 counter.`); }
+  else if(a.sac){ sacrificeOther(p, src); if(a.dmgPlayer) applyEffect({dmgPlayer: a.dmgPlayer}, p, opp(), src); }
   else if(a.dmgCreature){ G.targeting = {abilityOf: src, caster: G.active}; G.msg = ''; }
 }
 function useEquip(){
@@ -2034,6 +2062,7 @@ function hintHtml(){
   if(G.phase === 'block') return 'Tap your creature, then the attacker it blocks';
   if(G.attackers.length) return `${G.attackers.length} attacking`;
   if(G.combatDone) return 'Combat is over. Pass your turn';
+  if(!cur().field.some(c => canAttack(c)) && !usableAbilities().length && !cur().hand.some(c => playable(c, cur(), G.active))) return 'Nothing to do. Pass your turn';
   return cur().landsPlayed >= 1 ? 'Attack with your creatures, or pass' : 'Play a land or a card, or pick attackers';
 }
 
@@ -2184,7 +2213,7 @@ function overlayHtml(){
   }
   if(G.over){
     const [p0, p1] = G.players;
-    if(!G._won){ G._won = true; sfx('win'); setTimeout(() => winBurst(PAL[G.players[G.over.winner].faction][1]), 150); }
+    if(!G._won){ G._won = true; sfx('win'); buzz([80, 60, 80, 60, 200]); setTimeout(() => winBurst(PAL[G.players[G.over.winner].faction][1]), 150); }
     return `<div class="box"><div class="win-emb" style="color:${PAL[G.players[G.over.winner].faction][1]}">${emblem(G.players[G.over.winner].faction)}</div><h2>${G.players[G.over.winner].name} win!</h2><p>${G.over.reason}</p>` +
       `<p>Round ${G.turn} · ${p0.name} at ${Math.max(0, p0.life)} life · ${p1.name} at ${Math.max(0, p1.life)} life</p>` +
       `<p>Damage dealt: ${p0.name} ${G.stats.dealt[0]} · ${p1.name} ${G.stats.dealt[1]}</p>` +
@@ -2447,6 +2476,7 @@ document.addEventListener('click', e => {
     case 'hand': handleHand(+el.dataset.i); break;
     case 'creature': {
       const c = G.players.flatMap(p => p.field).find(x => x.id === +el.dataset.id);
+      if(c && G.abilityPick && usableAbilities().includes(c)){ useAbilityOn(c); break; }
       if(c) creatureClick(c, +el.dataset.owner);
       break;
     }
