@@ -420,6 +420,15 @@ html:not([data-theme=light]) .sbtn{background:#3a3024;color:#f4ead2}
   .mgrid .menu-btn{padding:10px 6px}
 }
 
+/* Deck picker: scrolls when the list is longer than the screen, so more decks can be added */
+.box.picker{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 18px 12px}
+.box.picker h2{position:sticky;top:-18px;background:inherit;margin:0 0 6px;padding:4px 0 6px;z-index:1}
+.box.picker .menu-btn{margin:5px 0;padding:10px 12px}
+.box.picker .menu-btn small{margin-top:0}
+.box.picker .deckrow{margin:0}
+.box.picker .deckrow .menu-btn{margin:5px 0}
+.box.picker .deckinfo{margin:5px 0;flex-basis:40px}
+
 /* Angel and Mill cards */
 .card.angel{background:linear-gradient(#fffbe8,#f7e7b4);border-color:#d9a441}
 .card.angel .art{background:radial-gradient(#fff3c9,#c9953a)}
@@ -534,7 +543,7 @@ const POOL = {
     {name:"Ghoul Captain", art:"💀", cost:4, type:"creature", p:4, t:4, haste:true, firstStrike:true, text:"Haste, first strike."},
     {name:"Bone Colossus", art:"🦴", cost:5, type:"creature", p:5, t:5, recover:true, trample:true, text:"Trample. Recover (once). When this creature dies, return it to your hand."},
     {name:"Grave Chill",   art:"❄️", cost:2, type:"spell", instant:true, effect:{dmgCreature:3}, text:"Instant. Deal 3 damage to target creature."},
-    {name:"Drain Touch",   art:"🩸", cost:3, type:"spell", effect:{dmgPlayer:2, heal:2}, text:"Deal 2 damage to the opponent. You gain 2 life."}
+    {name:"Raise the Dead", art:"🪦", cost:2, type:"spell", effect:{reanimate:true}, text:"Return the creature card that died most recently from your graveyard to your hand."}
   ],
   knight: [
     {name:"Squire",           art:"🛡️", cost:1, type:"creature", p:2, t:2, vigilance:true, text:"Vigilance."},
@@ -1129,6 +1138,11 @@ function applyEffect(eff, p, o, src){
   if(eff.buff) p.field.forEach(x => { x.p += eff.buff; });
   if(eff.pump) p.field.forEach(x => { if(x !== src){ x.p += eff.pump; x.t += eff.pump; } });
   if(eff.draw) for(let i = 0; i < eff.draw; i++) drawCard(p);
+  if(eff.reanimate){
+    let gi = -1; for(let i = p.grave.length - 1; i >= 0; i--){ if(p.grave[i].type === 'creature' && !p.grave[i].token){ gi = i; break; } }
+    if(gi >= 0){ const c = p.grave.splice(gi, 1)[0]; c.sick = true; p.hand.push(c); log(`${p.name} returns ${c.name} to hand.`); sfx('draw'); }
+    else log(`${p.name} has no creature in the graveyard.`);
+  }
   if(eff.heal){ p.life += eff.heal; fx(p, '+' + eff.heal); }
   if(eff.dmgPlayer){ o.life -= eff.dmgPlayer; fx(o, '-' + eff.dmgPlayer); }
   if(eff.token){
@@ -2236,7 +2250,7 @@ function overlayHtml(){
         `</div><button class="menu-btn gfoot" data-act="menuback">Back</button></div>`;
     }
     const who = menu.mode === 'hot' ? `Player ${menu.picks.length + 1}: choose your deck` : 'Choose your deck';
-    return `<div class="box"><h2>${who}</h2>` +
+    return `<div class="box picker"><h2>${who}</h2>` +
       `<div class="deckrow"><button class="menu-btn gold" data-act="pickdeck" data-f="goblin">${FAC_ICON.goblin} Goblins<small>Fast attacks · Mountain</small></button><button class="deckinfo" data-act="viewdeck" data-f="goblin" aria-label="See goblin cards">i</button></div>` +
       `<div class="deckrow"><button class="menu-btn gold" data-act="pickdeck" data-f="elf">${FAC_ICON.elf} Elves<small>Sturdy creatures · Forest</small></button><button class="deckinfo" data-act="viewdeck" data-f="elf" aria-label="See elf cards">i</button></div>` +
       `<div class="deckrow"><button class="menu-btn gold" data-act="pickdeck" data-f="zombie">${FAC_ICON.zombie} Zombies<small>Lifelink and recovery · Swamp</small></button><button class="deckinfo" data-act="viewdeck" data-f="zombie" aria-label="See zombie cards">i</button></div>` +
