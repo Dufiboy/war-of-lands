@@ -407,6 +407,8 @@ html[data-theme=light] #taunt{background:#fffaf0ee;color:#2a1f0e}
 .slabel{flex:1;font-size:14px}
 .sbtn{border:0;border-radius:999px;padding:6px 12px;background:#ece3c9;color:#2a1f0e;font-weight:700;font-size:13px;cursor:pointer}
 .sbtn.sq{padding:6px 10px}
+.sdrop{border:0;border-radius:999px;padding:6px 12px;background:#ece3c9;color:#2a1f0e;font-weight:700;font-size:13px;cursor:pointer;max-width:55%}
+html:not([data-theme=light]) .sdrop{background:#3a3024;color:#f4ead2}
 .sall{display:flex;flex-wrap:wrap;gap:8px}
 html:not([data-theme=light]) .sbtn{background:#3a3024;color:#f4ead2}
 
@@ -2257,7 +2259,7 @@ function overlayHtml(){
     }
     if(menu.mode === 'sounds'){
       const rows = SOUND_KEYS.map(k => `<div class="srow"><span class="slabel">${SOUND_LABEL[k]}</span>` +
-        `<button class="sbtn" data-act="soundcycle" data-k="${k}" title="Change style">${STYLE_NAMES[soundChoice[k] || 0]} ▸</button>` +
+        `<select class="sdrop" data-soundk="${k}" aria-label="Style for ${SOUND_LABEL[k]}">${STYLE_NAMES.map((n, i) => `<option value="${i}"${(soundChoice[k] || 0) === i ? ' selected' : ''}>${n}</option>`).join('')}</select>` +
         `<button class="sbtn sq" data-act="soundplay" data-k="${k}" aria-label="Play ${SOUND_LABEL[k]}">▶</button></div>`).join('');
       const all = STYLE_NAMES.map((n, i) => `<button class="sbtn" data-act="soundall" data-v="${i}">${n}</button>`).join('');
       return `<div class="box guide"><h2 class="gtitle">Sounds</h2><div class="gbody">` +
@@ -2751,6 +2753,11 @@ document.addEventListener('pointerdown', e => {
   if(renderPending){ renderPending = false; setTimeout(() => render(), 60); }
 }));
 
+document.addEventListener('change', e => {
+  const k = e.target && e.target.dataset && e.target.dataset.soundk;
+  if(!k) return;
+  soundChoice[k] = +e.target.value; saveSounds(); sfx(k);
+});
 document.addEventListener('click', e => {
   if(pressed){ pressed = false; return; }
   const el = e.target.closest('[data-act]');
