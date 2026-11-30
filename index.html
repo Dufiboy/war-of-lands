@@ -1497,6 +1497,7 @@ function creatureClick(c, owner){
       G.selBlocker = G.selBlocker === c ? null : c;
       return;
     }
+    if(owner === G.active && !G.attackers.includes(c)){ G.msg = `${c.name} is not attacking.`; return; }
     if(owner === G.active && G.attackers.includes(c)){
       if(!G.selBlocker){
         if(G.blocks.some(x => x.attacker === c)){ G.blocks = G.blocks.filter(x => x.attacker !== c); return; }
@@ -1505,7 +1506,7 @@ function creatureClick(c, owner){
       if(!canBlockAttacker(G.selBlocker, c)){ G.msg = `Only flying or reach can block ${c.name}.`; return; }
       G.blocks.push({attacker: c, blocker: G.selBlocker}); sfx('block');
       G.selBlocker = null;
-      if(c.menace && G.blocks.filter(x => x.attacker === c).length === 1) G.msg = `${c.name} has menace: it needs a second blocker.`;
+      if(c.menace){ const n = G.blocks.filter(x => x.attacker === c).length; G.msg = n === 1 ? `${c.name} has menace: it needs a second blocker.` : `${c.name} is blocked by two creatures.`; }
     }
   }
 }
