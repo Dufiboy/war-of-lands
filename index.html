@@ -221,6 +221,8 @@ svg.i{display:block;flex:0 0 auto}
 .banner .bt{font-size:20px;font-weight:800}
 .banner .bs{font-size:14px;font-weight:600;color:#e9dcb8;margin-top:4px;white-space:normal;max-width:78vw}
 .arrows{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:40}
+/* Lines stay hidden while a card or menu is open on top of the table */
+html:has(#overlay:not(.hidden)) .arrows{display:none}
 @media (max-width:700px){.track span:nth-child(-n+2){display:none}.track span{font-size:11px;padding:3px 7px}}
 .card[data-act]{-webkit-tap-highlight-color:transparent}
 .card[data-act]:active{filter:brightness(1.2)}
@@ -615,7 +617,7 @@ const POOL = {
   mill: [
     {name:"Night Archivist", art:"🌙", cost:2, type:"creature", p:2, t:3, ability:{cost:1, mill:1}, text:"{1}, Tap: the opponent mills 1 card."},
     {name:"Paper Wing", art:"🪶", cost:3, type:"creature", p:2, t:4, flying:true, onHit:{mill:1}, text:"Flying. Whenever this creature deals combat damage to a player, that player mills 1 card."},
-    {name:"Scroll Thief", art:"🦉", cost:2, type:"creature", p:2, t:4, onHit:{mill:3}, text:"Whenever this creature deals combat damage to a player, that player mills 3 cards."},
+    {name:"Scroll Thief", art:"🦉", cost:2, type:"creature", p:2, t:4, onHit:{mill:3}, text:"Whenever this creature deals combat damage to a player or creature, the opponent mills 3 cards."},
     {name:"Archive Warden", art:"📚", cost:3, type:"creature", p:3, t:5, defender:true, reach:true, lifelink:true, text:"Defender, reach, lifelink."},
     {name:"Stacks Keeper", art:"🗄️", cost:3, type:"creature", p:2, t:4, millLife:1, text:"Whenever the opponent mills cards, you gain 1 life for each card milled."},
     {name:"Quarry Mage", art:"🧙", cost:3, type:"creature", p:3, t:3, onEnter:{mill:3, draw:1}, text:"When this creature enters, the opponent mills 3 cards. Draw a card."},
@@ -1617,6 +1619,7 @@ function resolveCombat(){
       if(i === 0 && a.trample && a.p > bLeft){ const x = a.p - Math.max(0, bLeft); def.life -= x; fx(def, '-' + x); millForDamage(me, def, x); }
       if(i === 0 && a.lifelink && r.bIn){ me.life += r.bIn; fx(me, '+' + r.bIn); }
       if(bl.lifelink && r.aIn){ def.life += r.aIn; fx(def, '+' + r.aIn); }
+      if(i === 0 && a.onHit && r.bIn) applyEffect(a.onHit, me, def, a);
       log(`${bl.name} blocked ${a.name}.`);
       if(r.bIn) fx(bl, '-' + r.bIn);
       if(r.aIn) fx(a, '-' + r.aIn);
