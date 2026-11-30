@@ -608,8 +608,8 @@ const POOL = {
     {name:"Archangel Veyra", art:"👑", cost:5, type:"creature", p:4, t:5, flying:true, legendary:true, lord:{p:1,t:0}, text:"Legendary. Flying. Other creatures you control get +1/+0."}
   ],
   mill: [
-    {name:"Page Runner", art:"📜", cost:1, type:"creature", p:2, t:2, onEnter:{mill:1}, text:"When this creature enters, the opponent mills 1 card."},
-    {name:"Tomb Scribe", art:"🖋️", cost:2, type:"creature", p:3, t:3, onEnter:{mill:2}, text:"When this creature enters, the opponent mills 2 cards."},
+    {name:"Night Archivist", art:"🌙", cost:2, type:"creature", p:2, t:3, ability:{cost:1, mill:1}, text:"{1}, Tap: the opponent mills 1 card."},
+    {name:"Paper Wing", art:"🪶", cost:3, type:"creature", p:2, t:3, flying:true, onHit:{mill:1}, text:"Flying. Whenever this creature deals combat damage to a player, that player mills 1 card."},
     {name:"Scroll Thief", art:"🦉", cost:2, type:"creature", p:2, t:3, onHit:{mill:3}, text:"Whenever this creature deals combat damage to a player, that player mills 3 cards."},
     {name:"Archive Warden", art:"📚", cost:3, type:"creature", p:3, t:5, defender:true, reach:true, text:"Defender, reach."},
     {name:"Stacks Keeper", art:"🗄️", cost:3, type:"creature", p:2, t:4, millLife:1, text:"Whenever the opponent mills cards, you gain 1 life for each card milled."},
@@ -885,7 +885,7 @@ Object.assign(ART, {
   "Dawn Herald":["face","angel","moon"], "Guardian Seraph":["face","angel","heart"], "Shieldbearer Angel":["face","angel","shield"],
   "Lightbringer":["face","angel","candle"], "Psalm Singer":["face","angel","hymn"], "Radiant Lancer":["face","angel","lance"],
   "Seraph of Dawn":["face","angel","sun"], "Holy Light":["spell","sunC"], "Archangel Veyra":["face","angel","crown"],
-  "Page Runner":["face","mill","scroll"], "Tomb Scribe":["face","mill","quill"], "Scroll Thief":["face","mill","scroll"],
+  "Night Archivist":["face","mill","candle"], "Paper Wing":["face","mill","quill"], "Scroll Thief":["face","mill","scroll"],
   "Archive Warden":["face","mill","book"], "Stacks Keeper":["face","mill","quill"], "Quarry Mage":["face","mill","candle"], "Index Acolyte":["face","mill","quill"],
   "Sealed Titan":["golem"], "Page Turn":["spell","bookC"], "Lord Quillon":["face","mill","crown"]
 });
