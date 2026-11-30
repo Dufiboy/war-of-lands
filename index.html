@@ -2721,9 +2721,7 @@ function handleMenu(act, el){
   else if(act === 'menuguide') menu = {mode: 'guide', picks: []};
   else if(act === 'menuinstall') menu = {mode: 'install', picks: []};
   else if(act === 'menusounds') menu = {mode: 'sounds', picks: []};
-  else if(act === 'soundcycle'){ const k = el.dataset.k; soundChoice[k] = ((soundChoice[k] || 0) + 1) % STYLE_NAMES.length; saveSounds(); sfx(k); }
   else if(act === 'soundplay'){ sfx(el.dataset.k); }
-  else if(act === 'soundall'){ const v = +el.dataset.v; SOUND_KEYS.forEach(k => soundChoice[k] = v); saveSounds(); sfx('card'); }
   else if(act === 'installnow'){ if(deferredInstall){ const d = deferredInstall; deferredInstall = null; d.prompt(); } }
   else if(act === 'togglebanner') settings.banner = !settings.banner;
   else if(act === 'cycletheme'){ settings.theme = THEME_NEXT[settings.theme]; applyTheme(); }
@@ -2794,7 +2792,7 @@ function runAct(el, e){
 
   if(act === 'log'){ $('#logdrawer').classList.toggle('open'); return; }
   if(act === 'closedetail'){ detailCard = null; render(); return; }
-  if(['menuai', 'menuhot', 'menuonline', 'onhost', 'onjoin', 'netjoin', 'menuback', 'viewdeck', 'fav', 'pickdeck', 'menuguide', 'menusounds', 'soundcycle', 'soundplay', 'soundall', 'menuinstall', 'installnow', 'togglebanner', 'cycletheme', 'togglesound', 'togglevib', 'resume'].includes(act)){ handleMenu(act, el); render(); return; }
+  if(['menuai', 'menuhot', 'menuonline', 'onhost', 'onjoin', 'netjoin', 'menuback', 'viewdeck', 'fav', 'pickdeck', 'menuguide', 'menusounds', 'soundplay', 'menuinstall', 'installnow', 'togglebanner', 'cycletheme', 'togglesound', 'togglevib', 'resume'].includes(act)){ handleMenu(act, el); render(); return; }
   if(act === 'new'){ netLeave(); G = null; menu = {mode: null, picks: []}; viewGrave = null; render(); return; }
   if(act === 'rematch' && G && G.over){ const v = G.vsAI, f = G.factions, onl = G.online; viewGrave = null; startGame(v, 0, f); if(onl) G.online = onl; render(); return; }
   if(act === 'viewgrave'){ viewGrave = +el.dataset.p; render(); return; }
