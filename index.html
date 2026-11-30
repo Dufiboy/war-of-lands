@@ -407,7 +407,10 @@ html[data-theme=light] #taunt{background:#fffaf0ee;color:#2a1f0e}
 .slabel{flex:1;font-size:14px}
 .sbtn{border:0;border-radius:999px;padding:6px 12px;background:#ece3c9;color:#2a1f0e;font-weight:700;font-size:13px;cursor:pointer}
 .sbtn.sq{padding:6px 10px}
-.sdrop{border:0;border-radius:999px;padding:6px 12px;background:#ece3c9;color:#2a1f0e;font-weight:700;font-size:13px;cursor:pointer;max-width:55%}
+.srow{gap:6px;padding:1px 0}
+.slist{display:flex;flex-direction:column;gap:2px}
+.sall-row{padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid #d9cba6}
+.sdrop{border:0;border-radius:999px;padding:5px 12px;background:#ece3c9;color:#2a1f0e;font-weight:700;font-size:13px;cursor:pointer;max-width:55%}
 html:not([data-theme=light]) .sdrop{background:#3a3024;color:#f4ead2}
 .sall{display:flex;flex-wrap:wrap;gap:8px}
 html:not([data-theme=light]) .sbtn{background:#3a3024;color:#f4ead2}
@@ -1028,7 +1031,7 @@ const SOUND_KEYS = Object.keys(SOUNDS);
 const STYLE_NAMES = ['Soft', 'Wood', 'Metal', 'Arcade', 'Real', 'None'];
 const SOUND_LABEL = {card: 'Card played', land: 'Land played', tick: 'Card arrives or ability', chime: 'Notice',
   whoosh: 'Attack', block: 'Block', hit: 'Damage', heal: 'Healing', death: 'Creature dies', spell: 'Spell', turn: 'Turn change', win: 'Victory'};
-const SOUND_DEFAULT = Object.fromEntries(SOUND_KEYS.map(k => [k, 0]));
+const SOUND_DEFAULT = Object.fromEntries(SOUND_KEYS.map(k => [k, 4]));
 let soundChoice = (() => { try{ return {...SOUND_DEFAULT, ...JSON.parse(localStorage.getItem('wol-sounds') || '{}')}; }catch(e){ return {...SOUND_DEFAULT}; } })();
 /* Deck list for the picker and the favourites kept on this device */
 const DECK_LIST = [
@@ -2262,11 +2265,11 @@ function overlayHtml(){
       const rows = SOUND_KEYS.map(k => `<div class="srow"><span class="slabel">${SOUND_LABEL[k]}</span>` +
         `<select class="sdrop" data-soundk="${k}" aria-label="Style for ${SOUND_LABEL[k]}">${STYLE_NAMES.map((n, i) => `<option value="${i}"${(soundChoice[k] || 0) === i ? ' selected' : ''}>${n}</option>`).join('')}</select>` +
         `<button class="sbtn sq" data-act="soundplay" data-k="${k}" aria-label="Play ${SOUND_LABEL[k]}">▶</button></div>`).join('');
-      const all = STYLE_NAMES.map((n, i) => `<button class="sbtn" data-act="soundall" data-v="${i}">${n}</button>`).join('');
+      const allSame = SOUND_KEYS.every(k => (soundChoice[k] || 0) === (soundChoice[SOUND_KEYS[0]] || 0));
+      const allOpts = (allSame ? '' : '<option value="" selected>Mixed</option>') + STYLE_NAMES.map((n, i) => `<option value="${i}"${allSame && (soundChoice[SOUND_KEYS[0]] || 0) === i ? ' selected' : ''}>${n}</option>`).join('');
       return `<div class="box guide"><h2 class="gtitle">Sounds</h2><div class="gbody">` +
-        `<p class="gintro">Tap a style to change it, or ▶ to hear it. Your choices are saved on this device.</p>` +
+        `<div class="srow sall-row"><span class="slabel"><b>All sounds</b></span><select class="sdrop" data-soundall="1" aria-label="Style for all sounds">${allOpts}</select></div>` +
         `<div class="gh">Each sound</div><div class="slist">${rows}</div>` +
-        `<div class="gh">Use one style for everything</div><div class="sall">${all}</div>` +
         `</div><button class="menu-btn gfoot" data-act="menuback">Back</button></div>`;
     }
     if(menu.mode === 'install'){
@@ -2433,7 +2436,8 @@ function renderGame(){
   H('#myTag').innerHTML = tagHtml(V, G.active === v);
   H('#myHand').innerHTML = V.hand.map((c, i) => cardEl(c, {act: 'hand', i, dim: !playable(c, V, v), spent: c.type === 'land' && V.landsPlayed >= 1 && G.active === v})).join('');
   H('#actions').innerHTML = actionsHtml();
-  H('#log').innerHTML = G.log.slice(-80).reverse().map(l => `<div>${l}</div>`).join('');
+  const escLog = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  H('#log').innerHTML = G.log.slice(-80).reverse().map(l => `<div>${escLog(l)}</div>`).join('');
   renderInspect();
 
   const live = !G.over && !busy();
@@ -2624,9 +2628,20 @@ function applyRemote(ds){
   render();
 }
 /* Guest: take the host's view. Keep this device's own banner state. */
+/* The other device's state is data: text fields lose angle brackets, and card art is rebuilt locally */
+function cleanRemote(v, seen = new Set()){
+  if(!v || typeof v !== 'object' || seen.has(v)) return;
+  seen.add(v);
+  for(const k of Object.keys(v)){
+    if(typeof v[k] === 'string' && k !== 'art') v[k] = v[k].replace(/[<>]/g, '');
+    else cleanRemote(v[k], seen);
+  }
+  if(typeof v.id === 'number' && typeof v.name === 'string' && 'p' in v) v.art = artSVG(v);
+}
 function netApply(snap){
   clearInterval(NET.timer); NET.timer = null;
   const banner = G ? G.bannerKey : null;
+  cleanRemote(snap);
   G = snap; G.human = 1; G.online = {seat: 1}; G.bannerKey = banner;
   rehydrate(G);
   menu = {mode: null, picks: []};
@@ -2664,10 +2679,10 @@ function netMenuHtml(){
     `<input id="netcode" class="netcode" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE">` +
     `<button class="menu-btn gold" data-act="netjoin">Continue</button>` +
     `<button class="menu-btn gfoot" data-act="menuback">Back</button></div>`;
-  if(menu.mode === 'onhostwait') return `<div class="box"><h2>Your code</h2><div class="netcodebig">${menu.code}</div>` +
+  if(menu.mode === 'onhostwait') return `<div class="box"><h2>Your code</h2><div class="netcodebig">${String(menu.code).replace(/[^A-Z0-9]/g, '')}</div>` +
     `<p class="netnote">Your friend opens the app, chooses Play online, then Join a game, and types this code. The game starts when they join.</p>` +
     `<button class="menu-btn gfoot" data-act="menuback">Cancel</button></div>`;
-  return `<div class="box"><h2>Joining ${menu.code}…</h2><p class="netnote">Waiting for the host. Keep this screen open.</p>` +
+  return `<div class="box"><h2>Joining ${String(menu.code).replace(/[^A-Z0-9]/g, '')}…</h2><p class="netnote">Waiting for the host. Keep this screen open.</p>` +
     `<button class="menu-btn gfoot" data-act="menuback">Cancel</button></div>`;
 }
 function deckCardsHtml(f){
@@ -2693,7 +2708,7 @@ function handleMenu(act, el){
   if(act === 'onhost'){ menu = {mode: 'onhost', picks: []}; return; }
   if(act === 'onjoin'){ menu = {mode: 'onjoin', picks: []}; return; }
   if(act === 'netjoin'){
-    const code = ((document.querySelector('#netcode') || {}).value || '').trim().toUpperCase();
+    const code = ((document.querySelector('#netcode') || {}).value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
     menu = code.length >= 4 ? {mode: 'onjoin2', picks: [], code} : {mode: 'onjoin', picks: [], err: 'Type the code your friend shows.'};
     return;
   }
@@ -2755,9 +2770,15 @@ document.addEventListener('pointerdown', e => {
 }));
 
 document.addEventListener('change', e => {
+  if(e.target && e.target.dataset && e.target.dataset.soundall){
+    const v = +e.target.value;
+    if(e.target.value === '') return;
+    SOUND_KEYS.forEach(k => soundChoice[k] = v); saveSounds(); sfx('card'); render();
+    return;
+  }
   const k = e.target && e.target.dataset && e.target.dataset.soundk;
   if(!k) return;
-  soundChoice[k] = +e.target.value; saveSounds(); sfx(k);
+  soundChoice[k] = +e.target.value; saveSounds(); sfx(k); render();
 });
 document.addEventListener('click', e => {
   if(pressed){ pressed = false; return; }
