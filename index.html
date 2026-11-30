@@ -609,9 +609,9 @@ const POOL = {
   ],
   mill: [
     {name:"Night Archivist", art:"🌙", cost:2, type:"creature", p:2, t:3, ability:{cost:1, mill:1}, text:"{1}, Tap: the opponent mills 1 card."},
-    {name:"Paper Wing", art:"🪶", cost:3, type:"creature", p:2, t:3, flying:true, onHit:{mill:1}, text:"Flying. Whenever this creature deals combat damage to a player, that player mills 1 card."},
-    {name:"Scroll Thief", art:"🦉", cost:2, type:"creature", p:2, t:3, onHit:{mill:3}, text:"Whenever this creature deals combat damage to a player, that player mills 3 cards."},
-    {name:"Archive Warden", art:"📚", cost:3, type:"creature", p:3, t:5, defender:true, reach:true, text:"Defender, reach."},
+    {name:"Paper Wing", art:"🪶", cost:3, type:"creature", p:2, t:4, flying:true, onHit:{mill:1}, text:"Flying. Whenever this creature deals combat damage to a player, that player mills 1 card."},
+    {name:"Scroll Thief", art:"🦉", cost:2, type:"creature", p:2, t:4, onHit:{mill:3}, text:"Whenever this creature deals combat damage to a player, that player mills 3 cards."},
+    {name:"Archive Warden", art:"📚", cost:3, type:"creature", p:3, t:5, defender:true, reach:true, lifelink:true, text:"Defender, reach, lifelink."},
     {name:"Stacks Keeper", art:"🗄️", cost:3, type:"creature", p:2, t:4, millLife:1, text:"Whenever the opponent mills cards, you gain 1 life for each card milled."},
     {name:"Quarry Mage", art:"🧙", cost:3, type:"creature", p:3, t:3, onEnter:{mill:3, draw:1}, text:"When this creature enters, the opponent mills 3 cards. Draw a card."},
     {name:"Index Acolyte", art:"📖", cost:3, type:"creature", p:2, t:3, ramp:1, onEnter:{mill:1, heal:1}, text:"Taps for 1 mana while on the field. When this creature enters, the opponent mills 1 card and you gain 1 life."},
