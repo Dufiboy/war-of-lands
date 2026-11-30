@@ -1006,8 +1006,24 @@ const SOUNDS = {
            [T('triangle', 1320, 1320, .8, .15), T('triangle', 1980, 1980, .5, .05)],
            NOTES('square', [880, 1320, 1760], .1, .08, .08)],
 };
+/* 'Real' style: short, dry sounds like cards on felt, a fabric swish and a soft knock on the table */
+const REAL = {
+  card:   [N('bandpass', 3200, 1800, 1.5, .09, .3), T('sine', 180, 90, .06, .25)],
+  land:   [N('lowpass', 1400, 500, .8, .07, .25), T('sine', 120, 70, .08, .3)],
+  whoosh: [N('bandpass', 800, 2400, .7, .35, .18)],
+  block:  [N('highpass', 2500, 2500, .9, .05, .35), T('triangle', 260, 200, .04, .2)],
+  hit:    [T('sine', 110, 45, .25, .6), N('lowpass', 500, 200, .6, .08, .2)],
+  heal:   [T('sine', 1320, 1320, .4, .08), T('sine', 1980, 1980, .25, .04, .05)],
+  death:  [N('lowpass', 700, 120, .9, .35, .3), T('sine', 150, 60, .2, .3)],
+  spell:  [N('highpass', 3000, 6000, .8, .2, .15), T('sine', 1100, 1100, .25, .05)],
+  turn:   [T('sine', 300, 220, .08, .4), N('bandpass', 1000, 1000, 2, .03, .2)],
+  win:    [N('bandpass', 1500, 1500, .4, .9, .12), T('sine', 523, 523, .3, .08)],
+  tick:   [N('bandpass', 2200, 2200, 8, .02, .3)],
+  chime:  [T('sine', 988, 988, .35, .12), T('sine', 1976, 1976, .15, .03)],
+};
+for(const k in REAL) SOUNDS[k].push(REAL[k]);
 const SOUND_KEYS = Object.keys(SOUNDS);
-const STYLE_NAMES = ['Soft', 'Wood', 'Metal', 'Arcade'];
+const STYLE_NAMES = ['Soft', 'Wood', 'Metal', 'Arcade', 'Real', 'None'];
 const SOUND_LABEL = {card: 'Card played', land: 'Land played', tick: 'Card arrives or ability', chime: 'Notice',
   whoosh: 'Attack', block: 'Block', hit: 'Damage', heal: 'Healing', death: 'Creature dies', spell: 'Spell', turn: 'Turn change', win: 'Victory'};
 const SOUND_DEFAULT = Object.fromEntries(SOUND_KEYS.map(k => [k, 0]));
@@ -1032,6 +1048,8 @@ function sfx(kind){
   if(!settings.sound) return;
   const styles = SOUNDS[kind];
   if(!styles) return;
+  /* 'None' is the style after the last real one: that action stays silent */
+  if((soundChoice[kind] || 0) >= styles.length) return;
   try{
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     if(AC.state === 'suspended') AC.resume();
